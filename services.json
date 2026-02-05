@@ -1,0 +1,16 @@
+{
+  "services": [
+    {
+      "name": "server",
+      "path": "server",
+      "dockerfile": "server/Dockerfile",
+      "image": "packpartner-server"
+    },
+    {
+      "name": "ui",
+      "path": "ui",
+      "dockerfile": "ui/Dockerfile",
+      "image": "packpartner-ui"
+    }
+  ]
+}

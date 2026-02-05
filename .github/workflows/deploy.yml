@@ -1,0 +1,158 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+
+env:
+  GCP_PROJECT_DEV: packpartner-dev
+  GCP_PROJECT_PROD: packpartner-prod
+  GKE_CLUSTER_DEV: packpartner-dev-cluster
+  GKE_CLUSTER_PROD: packpartner-prod-cluster
+  GKE_ZONE_DEV: us-central1
+  GKE_ZONE_PROD: europe-west1
+
+jobs:
+  build-and-push:
+    name: Build and Push Images
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.set-tag.outputs.tag }}
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set image tag
+        id: set-tag
+        run: echo "tag=${{ github.sha }}" >> $GITHUB_OUTPUT
+      
+      - name: Authenticate to Google Cloud (Dev)
+        if: github.ref == 'refs/heads/develop'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY_DEV }}
+      
+      - name: Authenticate to Google Cloud (Prod)
+        if: github.ref == 'refs/heads/main'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY_PROD }}
+      
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+      
+      - name: Configure Docker
+        run: gcloud auth configure-docker gcr.io
+      
+      - name: Set GCP Project
+        id: set-project
+        run: |
+          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
+            echo "project=${{ env.GCP_PROJECT_PROD }}" >> $GITHUB_OUTPUT
+          else
+            echo "project=${{ env.GCP_PROJECT_DEV }}" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Build and push Server image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./server
+          push: true
+          tags: gcr.io/${{ steps.set-project.outputs.project }}/packpartner-server:${{ steps.set-tag.outputs.tag }}
+      
+      - name: Build and push UI image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./ui
+          push: true
+          tags: gcr.io/${{ steps.set-project.outputs.project }}/packpartner-ui:${{ steps.set-tag.outputs.tag }}
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ github.ref == 'refs/heads/main' && 'https://packpartner.app' || 'https://dev.packpartner.app' }}
+
+  deploy-dev:
+    name: Deploy to Dev
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    if: github.ref == 'refs/heads/develop'
+    environment: development
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY_DEV }}
+      
+      - name: Get GKE credentials
+        uses: google-github-actions/get-gke-credentials@v2
+        with:
+          cluster_name: ${{ env.GKE_CLUSTER_DEV }}
+          location: ${{ env.GKE_ZONE_DEV }}
+          project_id: ${{ env.GCP_PROJECT_DEV }}
+      
+      - name: Install SOPS
+        run: |
+          curl -LO https://github.com/getsops/sops/releases/download/v3.8.1/sops-v3.8.1.linux.amd64
+          chmod +x sops-v3.8.1.linux.amd64
+          sudo mv sops-v3.8.1.linux.amd64 /usr/local/bin/sops
+      
+      - name: Decrypt secrets
+        run: |
+          sops -d chart/packpartner/charts/server/.env.dev.encrypted > chart/packpartner/charts/server/.env
+      
+      - name: Deploy with Helm
+        run: |
+          helm upgrade --install packpartner ./chart/packpartner \
+            --namespace packpartner \
+            --create-namespace \
+            --values chart/packpartner/values.dev.yaml \
+            --set server.image.tag=${{ needs.build-and-push.outputs.image_tag }} \
+            --set ui.image.tag=${{ needs.build-and-push.outputs.image_tag }} \
+            --wait \
+            --timeout 10m
+
+  deploy-prod:
+    name: Deploy to Prod
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY_PROD }}
+      
+      - name: Get GKE credentials
+        uses: google-github-actions/get-gke-credentials@v2
+        with:
+          cluster_name: ${{ env.GKE_CLUSTER_PROD }}
+          location: ${{ env.GKE_ZONE_PROD }}
+          project_id: ${{ env.GCP_PROJECT_PROD }}
+      
+      - name: Install SOPS
+        run: |
+          curl -LO https://github.com/getsops/sops/releases/download/v3.8.1/sops-v3.8.1.linux.amd64
+          chmod +x sops-v3.8.1.linux.amd64
+          sudo mv sops-v3.8.1.linux.amd64 /usr/local/bin/sops
+      
+      - name: Decrypt secrets
+        run: |
+          sops -d chart/packpartner/charts/server/.env.prod.encrypted > chart/packpartner/charts/server/.env
+      
+      - name: Deploy with Helm
+        run: |
+          helm upgrade --install packpartner ./chart/packpartner \
+            --namespace packpartner \
+            --create-namespace \
+            --values chart/packpartner/values.prod.yaml \
+            --set server.image.tag=${{ needs.build-and-push.outputs.image_tag }} \
+            --set ui.image.tag=${{ needs.build-and-push.outputs.image_tag }} \
+            --wait \
+            --timeout 10m

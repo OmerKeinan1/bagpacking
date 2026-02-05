@@ -1,0 +1,69 @@
+# Default values for PackPartner
+
+global:
+  environment: development
+  imageRegistry: ""
+  imagePullSecrets: []
+
+# Server configuration
+server:
+  replicaCount: 1
+  image:
+    repository: packpartner-server
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 80
+
+  service:
+    type: ClusterIP
+    port: 3001
+
+# UI configuration
+ui:
+  replicaCount: 1
+  image:
+    repository: packpartner-ui
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+  service:
+    type: ClusterIP
+    port: 3000
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: gce
+  annotations:
+    kubernetes.io/ingress.global-static-ip-name: packpartner-ip
+    networking.gke.io/managed-certificates: packpartner-cert
+  hosts:
+    - host: packpartner.example.com
+      paths:
+        - path: /api
+          pathType: Prefix
+          service: server
+        - path: /
+          pathType: Prefix
+          service: ui

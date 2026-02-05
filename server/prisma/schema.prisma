@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String
+  type      String   @db.VarChar(20) // 'packing' or 'task'
+  sortOrder Int      @default(0) @map("sort_order")
+  items     Item[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("categories")
+}
+
+model Template {
+  id        String   @id @default(uuid())
+  name      String
+  tripType  String   @map("trip_type")
+  items     Item[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("templates")
+}
+
+model Item {
+  id         String    @id @default(uuid())
+  name       String
+  essential  Boolean   @default(false)
+  quantity   Int?
+  categoryId String    @map("category_id")
+  templateId String?   @map("template_id")
+  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  template   Template? @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  @@map("items")
+}
+
+model PreFlightTask {
+  id               String   @id @default(uuid())
+  name             String
+  description      String?
+  triggerCondition String   @map("trigger_condition")
+  sortOrder        Int      @default(0) @map("sort_order")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("pre_flight_tasks")
+}

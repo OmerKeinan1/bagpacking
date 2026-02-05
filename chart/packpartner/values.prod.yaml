@@ -1,0 +1,75 @@
+# Production environment values
+
+global:
+  environment: production
+  imageRegistry: gcr.io/packpartner-prod
+
+server:
+  replicaCount: 2
+  image:
+    repository: gcr.io/packpartner-prod/packpartner-server
+  
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+
+  env:
+    NODE_ENV: production
+    VERTEX_AI_PROJECT: packpartner-prod
+    VERTEX_AI_LOCATION: europe-west1
+    CORS_ORIGINS: "https://pack-pals.com,https://www.pack-pals.com"
+    RATE_LIMIT_TTL: "60"
+    RATE_LIMIT_MAX: "50"
+
+  cloudSql:
+    enabled: true
+    connectionName: "project-8568f816-0751-40ec-a95:europe-west1:packpartner-db-prod"
+  
+  workloadIdentity:
+    enabled: true
+    gcpServiceAccount: "packpartner-prod-sa@project-8568f816-0751-40ec-a95.iam.gserviceaccount.com"
+  
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+
+ui:
+  replicaCount: 2
+  image:
+    repository: gcr.io/packpartner-prod/packpartner-ui
+  
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  env:
+    NEXT_PUBLIC_API_URL: https://pack-pals.com
+
+ingress:
+  enabled: true
+  annotations:
+    kubernetes.io/ingress.global-static-ip-name: packpartner-prod-ip
+    networking.gke.io/managed-certificates: packpartner-prod-cert
+  hosts:
+    - host: pack-pals.com
+      paths:
+        - path: /api
+          pathType: Prefix
+          service: server
+        - path: /
+          pathType: Prefix
+          service: ui

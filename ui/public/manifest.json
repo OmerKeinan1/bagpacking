@@ -1,0 +1,18 @@
+{
+  "name": "PackPartner - Smart Packing Lists",
+  "short_name": "PackPartner",
+  "description": "Never forget what to pack again. Get personalized packing lists for any trip.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#afc2d5",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

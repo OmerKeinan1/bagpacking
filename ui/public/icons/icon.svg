@@ -1,0 +1,35 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Top flap -->
+  <ellipse cx="100" cy="50" rx="35" ry="15" fill="#ccddd3"/>
+  <ellipse cx="100" cy="50" rx="28" ry="10" fill="#afc2d5"/>
+  
+  <!-- Main backpack body -->
+  <rect x="60" y="55" width="80" height="110" rx="15" fill="#ccddd3"/>
+  
+  <!-- Backpack shadow/depth -->
+  <rect x="65" y="60" width="70" height="100" rx="12" fill="#afc2d5"/>
+  
+  <!-- Front pocket -->
+  <rect x="75" y="75" width="50" height="45" rx="8" fill="#dfefca"/>
+  
+  <!-- Pocket zipper -->
+  <line x1="85" y1="97" x2="115" y2="97" stroke="#ccddd3" stroke-width="2" stroke-linecap="round"/>
+  
+  <!-- Zipper pull -->
+  <circle cx="115" cy="97" r="3" fill="#afc2d5"/>
+  
+  <!-- Side straps -->
+  <rect x="58" y="85" width="4" height="40" rx="2" fill="#ccddd3"/>
+  <rect x="138" y="85" width="4" height="40" rx="2" fill="#ccddd3"/>
+  
+  <!-- Strap buckles -->
+  <rect x="56" y="95" width="8" height="6" rx="1" fill="#afc2d5"/>
+  <rect x="136" y="95" width="8" height="6" rx="1" fill="#afc2d5"/>
+  
+  <!-- Bottom section details -->
+  <rect x="70" y="135" width="60" height="25" rx="8" fill="#ccddd3" opacity="0.7"/>
+  
+  <!-- Water bottle holder (side pocket) -->
+  <ellipse cx="145" cy="130" rx="8" ry="15" fill="#dfefca"/>
+  <ellipse cx="55" cy="130" rx="8" ry="15" fill="#dfefca"/>
+</svg>

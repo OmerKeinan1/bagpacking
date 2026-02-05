@@ -1,0 +1,11 @@
+# SOPS configuration for secrets encryption
+# See: https://github.com/getsops/sops
+
+creation_rules:
+  # Development environment secrets
+  - path_regex: \.env\.dev\.encrypted$
+    gcp_kms: projects/project-8568f816-0751-40ec-a95/locations/global/keyRings/sops/cryptoKeys/sops-key
+  
+  # Production environment secrets
+  - path_regex: \.env\.prod\.encrypted$
+    gcp_kms: projects/project-8568f816-0751-40ec-a95/locations/global/keyRings/sops/cryptoKeys/sops-key

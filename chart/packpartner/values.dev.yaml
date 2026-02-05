@@ -1,0 +1,52 @@
+# Development environment values
+
+global:
+  environment: development
+  imageRegistry: gcr.io/packpartner-dev
+
+server:
+  replicaCount: 1
+  image:
+    repository: gcr.io/packpartner-dev/packpartner-server
+  
+  env:
+    NODE_ENV: development
+    VERTEX_AI_PROJECT: packpartner-dev
+    VERTEX_AI_LOCATION: us-central1
+    CORS_ORIGINS: "https://dev.pack-pals.com,http://localhost:3000"
+    RATE_LIMIT_TTL: "60"
+    RATE_LIMIT_MAX: "100"
+
+  cloudSql:
+    enabled: true
+    connectionName: "project-8568f816-0751-40ec-a95:us-central1:packpartner-db-dev"
+  
+  workloadIdentity:
+    enabled: true
+    gcpServiceAccount: "packpartner-sa@project-8568f816-0751-40ec-a95.iam.gserviceaccount.com"
+
+  autoscaling:
+    enabled: false
+
+ui:
+  replicaCount: 1
+  image:
+    repository: gcr.io/packpartner-dev/packpartner-ui
+  
+  env:
+    NEXT_PUBLIC_API_URL: https://dev.pack-pals.com
+
+ingress:
+  enabled: true
+  annotations:
+    kubernetes.io/ingress.global-static-ip-name: packpartner-dev-ip
+    networking.gke.io/managed-certificates: packpartner-dev-cert
+  hosts:
+    - host: dev.pack-pals.com
+      paths:
+        - path: /api
+          pathType: Prefix
+          service: server
+        - path: /
+          pathType: Prefix
+          service: ui

@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  
+  /* Custom Color Palette */
+  --powder-blue: #afc2d5;
+  --honeydew: #ccddd3;
+  --frosted-mint: #dfefca;
+  --vanilla-custard: #fff9a5;
+  --dusty-taupe: #b48b7d;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  
+  /* Custom colors */
+  --color-powder-blue: var(--powder-blue);
+  --color-honeydew: var(--honeydew);
+  --color-frosted-mint: var(--frosted-mint);
+  --color-vanilla-custard: var(--vanilla-custard);
+  --color-dusty-taupe: var(--dusty-taupe);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.6s ease-out;
+}
+
+/* Slow spin animation for loading globe */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 3s linear infinite;
+}
+
+/* Custom Range Slider Styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #4A90E2;
+  cursor: pointer;
+  border: 3px solid white;
+  box-shadow: 0 2px 8px rgba(74, 144, 226, 0.4);
+  transition: all 0.2s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(74, 144, 226, 0.6);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #4A90E2;
+  cursor: pointer;
+  border: 3px solid white;
+  box-shadow: 0 2px 8px rgba(74, 144, 226, 0.4);
+  transition: all 0.2s ease;
+}
+
+input[type="range"]::-moz-range-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(74, 144, 226, 0.6);
+}
+
+/* Print Styles - expand all categories and clean up UI */
+@media print {
+  /* Force all hidden items to be visible */
+  .hidden {
+    display: block !important;
+  }
+  
+  /* Force all category items to be visible */
+  [data-category-items] {
+    display: block !important;
+    max-height: none !important;
+  }
+  
+  /* Hide buttons and interactive elements */
+  button:not([data-print-visible]),
+  .no-print {
+    display: none !important;
+  }
+  
+  /* Expand all collapsed sections */
+  [data-collapsed="true"] {
+    display: block !important;
+  }
+  
+  /* Reset page margins */
+  @page {
+    margin: 1cm;
+  }
+  
+  /* Clean background for printing */
+  body {
+    background: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  /* Remove sticky header for print */
+  .sticky {
+    position: relative !important;
+  }
+  
+  /* Ensure checkboxes print nicely */
+  input[type="checkbox"] {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+

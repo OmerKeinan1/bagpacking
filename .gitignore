@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+.next/
+out/
+
+# Environment files (unencrypted)
+.env
+.env.local
+.env.development
+.env.production
+*.env
+!*.env.example
+!*.env.encrypted
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Testing
+coverage/
+
+# Prisma
+server/prisma/*.db
+server/prisma/*.db-journal
+
+# Docker
+docker-compose.override.yml
+
+# Helm
+chart/packpal/charts/*/charts/
+chart/packpal/*.tgz
+
+# Temporary files
+tmp/
+temp/
+*.tmp

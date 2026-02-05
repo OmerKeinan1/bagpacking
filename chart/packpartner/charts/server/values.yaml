@@ -1,0 +1,43 @@
+replicaCount: 1
+
+image:
+  repository: packpartner-server
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 3001
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 80
+
+env: {}
+
+cloudSql:
+  enabled: false
+  connectionName: ""
+
+workloadIdentity:
+  enabled: false
+  gcpServiceAccount: ""
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
