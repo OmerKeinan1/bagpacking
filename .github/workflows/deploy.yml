@@ -1,10 +1,18 @@
 name: Deploy
 
+# Temporarily disabled until GKE clusters and GitHub secrets are configured
+# See DEPLOYMENT.md for setup instructions
+
 on:
-  push:
-    branches:
-      - main
-      - develop
+  workflow_dispatch:  # Manual trigger only
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
 
 env:
   GCP_PROJECT_DEV: packpartner-dev
