@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, memo } from 'react';
+import { useState, useCallback, useEffect, memo } from 'react';
 import { User, Calendar, ArrowLeft, Feather, Package } from 'lucide-react';
 
 const COLORS = {
@@ -52,6 +52,16 @@ function TravelerProfile({ onComplete, onBack, selectedGender = '', selectedAge 
   }, []);
 
   const isValid = gender && age > 0 && packingStyle;
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && isValid) {
+        handleContinue();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isValid, handleContinue]);
 
   return (
     <div className="max-w-2xl mx-auto">

@@ -1,6 +1,6 @@
 'use client';
 
-import { memo } from 'react';
+import { memo, useRef, useEffect, useState } from 'react';
 import { MapPin, Calendar, Sparkles } from 'lucide-react';
 
 // Unified travel app color palette
@@ -32,27 +32,38 @@ const stepConfig = [
 
 function ProgressBar({ currentStep, totalSteps }: ProgressBarProps) {
   const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
+  const prevStepRef = useRef(currentStep);
+  const [facingLeft, setFacingLeft] = useState(false);
 
-  // Calculate hiker position - above the trail so it doesn't cover it
+  useEffect(() => {
+    if (currentStep < prevStepRef.current) {
+      setFacingLeft(true);
+    } else if (currentStep > prevStepRef.current) {
+      setFacingLeft(false);
+    }
+    prevStepRef.current = currentStep;
+  }, [currentStep]);
+
+  // Calculate hiker position - to the left of current step icon
   const getHikerPosition = () => {
-    if (currentStep === 1) return { x: '8%', y: '45%' }; // Right of Profile, above trail
-    if (currentStep === 2) return { x: '35%', y: '45%' }; // Right of Destination, above trail
-    if (currentStep === 3) return { x: '62%', y: '45%' }; // Right of Activities, above trail
-    return { x: '85%', y: '45%' }; // Left of When, above trail
+    if (currentStep === 1) return { x: '0%', y: '45%' };
+    if (currentStep === 2) return { x: '27%', y: '45%' };
+    if (currentStep === 3) return { x: '57%', y: '45%' };
+    return { x: '83%', y: '45%' };
   };
   
   const hikerPosition = getHikerPosition();
 
 
   return (
-    <div className="w-full">
+    <div className="w-full overflow-visible">
       {/* Treasure Map Trail */}
-      <div className="relative w-full h-32 mb-2">
+      <div className="relative w-full h-32 mb-1 overflow-visible">
         {/* Static Winding Dotted Trail - Treasure Map Style */}
         <svg className="absolute inset-0 w-full h-full" viewBox="0 0 864 128" preserveAspectRatio="none">
           {/* Path 1: From Profile to Destination - smooth winding */}
           <path
-            d="M 50,70 C 80,60 100,80 140,72 C 180,64 200,78 240,70"
+            d="M 43,70 C 100,60 160,80 210,72 C 250,66 270,78 302,70"
             stroke="#000000"
             strokeWidth="2"
             strokeDasharray="2,4"
@@ -63,7 +74,7 @@ function ProgressBar({ currentStep, totalSteps }: ProgressBarProps) {
           />
           {/* Path 2: From Destination to Activities - smooth winding */}
           <path
-            d="M 280,70 C 320,65 340,82 380,74 C 420,66 440,78 480,72"
+            d="M 302,70 C 350,65 390,82 430,74 C 480,66 520,78 562,72"
             stroke="#000000"
             strokeWidth="2"
             strokeDasharray="2,4"
@@ -74,7 +85,7 @@ function ProgressBar({ currentStep, totalSteps }: ProgressBarProps) {
           />
           {/* Path 3: From Activities to When - smooth winding */}
           <path
-            d="M 520,72 C 560,68 580,85 620,75 C 660,65 690,78 730,70"
+            d="M 562,72 C 610,68 650,85 690,75 C 730,65 755,78 778,70"
             stroke="#000000"
             strokeWidth="2"
             strokeDasharray="2,4"
@@ -91,7 +102,7 @@ function ProgressBar({ currentStep, totalSteps }: ProgressBarProps) {
           style={{
             left: hikerPosition.x,
             top: hikerPosition.y,
-            transform: 'translate(-50%, -50%)',
+            transform: `translate(-50%, -50%) scaleX(${facingLeft ? -1 : 1})`,
           }}
         >
           <img 
@@ -111,10 +122,10 @@ function ProgressBar({ currentStep, totalSteps }: ProgressBarProps) {
           
           // Positions matching actual pixel positions for 4 steps
           const positions = [
-            { x: '5.8%', y: '15.8%' },   // Profile: 50px / 864px, 20px / 128px
-            { x: '32.4%', y: '15.8%' },  // Destination: 280px / 864px, 20px / 128px
-            { x: '60.2%', y: '15.8%' },  // Activities: 520px / 864px, 20px / 128px
-            { x: '84.5%', y: '15.8%' },  // When: 730px / 864px, 20px / 128px
+            { x: '5%', y: '15.8%' },     // Profile: aligned to left edge
+            { x: '35%', y: '15.8%' },    // Destination: evenly spaced
+            { x: '65%', y: '15.8%' },    // Activities: evenly spaced
+            { x: '90%', y: '15.8%' },    // When: aligned to right edge
           ];
           const pos = positions[index];
           
@@ -132,10 +143,10 @@ function ProgressBar({ currentStep, totalSteps }: ProgressBarProps) {
               <img 
                 src={step.image} 
                 alt={step.label}
-                className="w-11 h-11 object-contain transition-all duration-300"
+                className="w-16 h-16 object-contain transition-all duration-300"
                 style={{
                   filter: isActive ? 'drop-shadow(0 2px 6px rgba(0,0,0,0.25))' : 'grayscale(100%) opacity(0.4)',
-                  transform: isCurrent ? 'scale(1.15)' : 'scale(1)',
+                  transform: isCurrent ? 'scale(1.3)' : 'scale(1)',
                 }}
               />
               

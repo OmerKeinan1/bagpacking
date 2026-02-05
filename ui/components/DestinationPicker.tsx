@@ -253,6 +253,16 @@ function DestinationPicker({ onSelect, onBack, selected }: DestinationPickerProp
     }
   }, [selectedDestinations, onSelect]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && selectedDestinations.length > 0 && !showDropdown) {
+        handleContinue();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedDestinations.length, showDropdown, handleContinue]);
+
   return (
     <div className="max-w-2xl mx-auto">
       <div className="text-center mb-6">

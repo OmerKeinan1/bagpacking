@@ -128,7 +128,7 @@ export default function WizardPage() {
 
   return (
     <div className="h-screen overflow-hidden bg-gray-50 flex flex-col">
-      <div className="max-w-4xl w-full mx-auto px-4 py-3 flex-shrink-0">
+      <div className="max-w-4xl w-full mx-auto px-4 py-3 flex-shrink-0 overflow-visible">
         <ProgressBar currentStep={step} totalSteps={totalSteps} />
       </div>
 

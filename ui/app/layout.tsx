@@ -3,7 +3,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PackPartner - Smart Packing Lists",
+  title: "Pack Pals - Smart Packing Lists",
   description: "Never forget what to pack again. Get personalized packing lists for any trip.",
   manifest: "/manifest.json",
   icons: {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "PackPartner",
+    title: "Pack Pals",
   },
 };
 

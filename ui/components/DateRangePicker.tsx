@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useMemo, useCallback, memo } from 'react';
-import { format, differenceInDays, addMonths, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isSameDay, isBefore, isAfter, isWithinInterval } from 'date-fns';
+import { useState, useMemo, useCallback, useEffect, memo } from 'react';
+import { format, addMonths, setMonth as setDateMonth, setYear as setDateYear, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isSameDay, isBefore, isWithinInterval, getMonth, getYear } from 'date-fns';
 import { ChevronLeft, ChevronRight, Calendar, ArrowLeft } from 'lucide-react';
 
 // Unified travel app color palette
@@ -36,14 +36,6 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
     endDate ? new Date(endDate) : null
   );
 
-  // Calculate trip duration
-  const duration = useMemo(() => {
-    if (rangeStart && rangeEnd) {
-      return differenceInDays(rangeEnd, rangeStart) + 1;
-    }
-    return 0;
-  }, [rangeStart, rangeEnd]);
-
   // Generate calendar days
   const calendarDays = useMemo(() => {
     const monthStart = startOfMonth(month);
@@ -71,11 +63,6 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
     }
   }, [rangeStart, rangeEnd, today]);
 
-  const handleClear = useCallback(() => {
-    setRangeStart(null);
-    setRangeEnd(null);
-  }, []);
-
   const handleConfirm = useCallback(() => {
     if (rangeStart && rangeEnd) {
       const fromStr = format(rangeStart, 'yyyy-MM-dd');
@@ -86,6 +73,16 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
 
   const isValid = rangeStart && rangeEnd;
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && isValid) {
+        handleConfirm();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isValid, handleConfirm]);
+
   const goToPreviousMonth = useCallback(() => {
     setMonth(prevMonth => addMonths(prevMonth, -1));
   }, []);
@@ -93,6 +90,18 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
   const goToNextMonth = useCallback(() => {
     setMonth(prevMonth => addMonths(prevMonth, 1));
   }, []);
+
+  const handleMonthChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
+    setMonth(prev => setDateMonth(prev, parseInt(e.target.value)));
+  }, []);
+
+  const handleYearChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
+    setMonth(prev => setDateYear(prev, parseInt(e.target.value)));
+  }, []);
+
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const currentYear = today.getFullYear();
+  const years = Array.from({ length: 6 }, (_, i) => currentYear + i);
 
   const isInRange = (day: Date) => {
     if (!rangeStart || !rangeEnd) return false;
@@ -151,7 +160,7 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
 
       {/* Calendar */}
       <div className="bg-white rounded-xl border-2 border-gray-200 p-4 mb-4">
-        {/* Month Navigation */}
+        {/* Month/Year Navigation with Dropdowns */}
         <div className="flex items-center justify-between mb-4">
           <button
             onClick={goToPreviousMonth}
@@ -159,8 +168,25 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
           >
             <ChevronLeft className="w-5 h-5 text-gray-600" />
           </button>
-          <div className="text-base font-bold text-gray-900">
-            {format(month, 'MMMM yyyy')}
+          <div className="flex items-center gap-2">
+            <select
+              value={getMonth(month)}
+              onChange={handleMonthChange}
+              className="font-bold text-gray-900 bg-transparent border-none focus:ring-0 cursor-pointer text-base"
+            >
+              {MONTHS.map((m, i) => (
+                <option key={m} value={i}>{m}</option>
+              ))}
+            </select>
+            <select
+              value={getYear(month)}
+              onChange={handleYearChange}
+              className="font-bold text-gray-900 bg-transparent border-none focus:ring-0 cursor-pointer text-base"
+            >
+              {years.map(y => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
           </div>
           <button
             onClick={goToNextMonth}
@@ -235,44 +261,18 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
         </div>
       </div>
 
-      {/* Duration & Actions */}
-      <div className="flex gap-3 items-center">
-        {isValid && (
-          <>
-            <div 
-              className="flex items-center gap-2 px-4 py-2 rounded-xl"
-              style={{
-                background: `linear-gradient(135deg, ${COLORS.primaryBlue}30 0%, ${COLORS.secondaryTeal}30 100%)`,
-                border: `2px solid ${COLORS.secondaryTeal}`
-              }}
-            >
-              <div className="text-2xl font-bold" style={{color: COLORS.secondaryTeal}}>
-                {duration}
-              </div>
-              <div className="text-sm text-gray-700 font-medium">
-                {duration === 1 ? 'day' : 'days'}
-              </div>
-            </div>
-            <button
-              onClick={handleClear}
-              className="px-4 py-2 rounded-xl text-sm font-semibold text-gray-600 bg-white border-2 border-gray-300 hover:bg-gray-50 transition-colors"
-            >
-              Clear
-            </button>
-          </>
-        )}
-        <button
-          onClick={handleConfirm}
-          disabled={!isValid}
-          className="flex-1 py-3 px-6 font-bold rounded-xl text-base shadow-lg transform transition-all duration-200 hover:scale-[1.02] hover:shadow-xl active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-          style={{
-            background: isValid ? `linear-gradient(135deg, ${COLORS.primaryBlue} 0%, ${COLORS.secondaryTeal} 100%)` : '#e5e7eb',
-            color: isValid ? '#ffffff' : '#9ca3af'
-          }}
-        >
-          {isValid ? 'Generate Packing List' : 'Select dates'}
-        </button>
-      </div>
+      {/* Actions */}
+      <button
+        onClick={handleConfirm}
+        disabled={!isValid}
+        className="w-full py-3 px-6 font-bold rounded-xl text-base shadow-lg transform transition-all duration-200 hover:scale-[1.02] hover:shadow-xl active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+        style={{
+          background: isValid ? `linear-gradient(135deg, ${COLORS.primaryBlue} 0%, ${COLORS.secondaryTeal} 100%)` : '#e5e7eb',
+          color: isValid ? '#ffffff' : '#9ca3af'
+        }}
+      >
+        {isValid ? 'Generate Packing List' : 'Select dates'}
+      </button>
 
       {/* Back Button */}
       <button
