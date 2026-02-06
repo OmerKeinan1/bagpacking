@@ -77,8 +77,10 @@ export default function WizardPage() {
     generateList({ ...tripData, startDate, endDate });
   };
 
-  const generateList = async (data: TripData) => {
+  const generateList = async (data: TripData, retryCount = 0) => {
+    const maxRetries = 2;
     setIsLoading(true);
+    
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
       const response = await fetch(`${apiUrl}/api/generate`, {
@@ -87,7 +89,44 @@ export default function WizardPage() {
         body: JSON.stringify({ ...data, locale }),
       });
 
-      if (!response.ok) throw new Error('Failed to generate list');
+      if (!response.ok) {
+        // Parse server error response
+        let errorMessage = t('errorMessage');
+        let shouldRetry = false;
+        
+        try {
+          const errorData = await response.json();
+          console.error('Server error:', errorData);
+          
+          // Handle specific error types
+          if (response.status === 429) {
+            errorMessage = 'Rate limit exceeded. Please wait a moment and try again.';
+          } else if (response.status >= 500) {
+            errorMessage = `Server error (${response.status}). ${retryCount < maxRetries ? 'Retrying...' : 'Please try again later.'}`;
+            shouldRetry = retryCount < maxRetries;
+          } else if (response.status === 400) {
+            errorMessage = errorData.message || 'Invalid request. Please check your trip details.';
+          } else {
+            errorMessage = errorData.message || errorMessage;
+          }
+        } catch (parseError) {
+          console.error('Failed to parse error response:', parseError);
+          // If server error (5xx) and we haven't exhausted retries
+          if (response.status >= 500 && retryCount < maxRetries) {
+            shouldRetry = true;
+            errorMessage = `Server error (${response.status}). Retrying... (Attempt ${retryCount + 1}/${maxRetries})`;
+          }
+        }
+        
+        // Retry for transient errors
+        if (shouldRetry) {
+          console.log(`Retrying request (attempt ${retryCount + 1}/${maxRetries})...`);
+          await new Promise(resolve => setTimeout(resolve, 1000 * (retryCount + 1))); // Exponential backoff
+          return generateList(data, retryCount + 1);
+        }
+        
+        throw new Error(errorMessage);
+      }
 
       const packingList = await response.json();
       
@@ -97,7 +136,18 @@ export default function WizardPage() {
       router.push('/list');
     } catch (error) {
       console.error('Error generating list:', error);
-      setError(t('errorMessage'));
+      
+      // Handle network errors
+      if (error instanceof TypeError && error.message.includes('fetch')) {
+        if (retryCount < maxRetries) {
+          console.log(`Network error, retrying... (attempt ${retryCount + 1}/${maxRetries})`);
+          await new Promise(resolve => setTimeout(resolve, 1000 * (retryCount + 1)));
+          return generateList(data, retryCount + 1);
+        }
+        setError('Network error. Please check your connection and try again.');
+      } else {
+        setError(error instanceof Error ? error.message : t('errorMessage'));
+      }
     } finally {
       setIsLoading(false);
     }
@@ -130,13 +180,13 @@ export default function WizardPage() {
   }
 
   return (
-    <div className="h-screen overflow-hidden bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
       <div className="max-w-4xl w-full mx-auto px-4 py-3 flex-shrink-0 overflow-visible">
         <ProgressBar currentStep={step} totalSteps={totalSteps} />
       </div>
 
       {/* Content - scrollable area */}
-      <div className="flex-1 overflow-y-auto px-4 pb-4">
+      <div className="flex-1 overflow-y-auto px-4 pb-8">
         <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm p-6 border border-gray-200">
           {step === 1 && (
             <TravelerProfile

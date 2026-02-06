@@ -36,20 +36,20 @@ export default function Home() {
             <img 
               src="/icons/icon.svg" 
               alt="Pack Pals" 
-              className="w-56 h-56 mx-auto"
+              className="w-36 h-36 sm:w-56 sm:h-56 mx-auto"
             />
           </div>
 
           {/* App Name with gradient */}
           <h1 
-            className="text-5xl font-extrabold mb-4 bg-clip-text text-transparent"
+            className="text-3xl sm:text-5xl font-extrabold mb-4 bg-clip-text text-transparent"
             style={{backgroundImage: `linear-gradient(135deg, ${COLORS.primaryBlue} 0%, ${COLORS.secondaryTeal} 100%)`}}
           >
             {t('title')}
           </h1>
 
           {/* Main Question */}
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
             {t('subtitle')}
           </h2>
           <p className="text-lg text-gray-600 mb-10">
@@ -71,33 +71,33 @@ export default function Home() {
           </button>
 
           {/* Features with vibrant colors */}
-          <div className="mt-16 grid grid-cols-3 gap-6 text-center w-full">
+          <div className="mt-16 grid grid-cols-3 gap-3 sm:gap-6 text-center w-full">
             <div className="flex flex-col items-center group">
               <div 
-                className="w-14 h-14 rounded-xl flex items-center justify-center mb-3 shadow-md transform transition-all duration-200 group-hover:scale-110 group-hover:-translate-y-1"
+                className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-3 shadow-md transform transition-all duration-200 group-hover:scale-110 group-hover:-translate-y-1"
                 style={{backgroundColor: `${COLORS.primaryBlue}cc`}}
               >
-                <Zap className="h-7 w-7 text-white" />
+                <Zap className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
               </div>
-              <span className="text-sm font-semibold text-gray-700">{t('features.smartLists')}</span>
+              <span className="text-xs sm:text-sm font-semibold text-gray-700">{t('features.smartLists')}</span>
             </div>
             <div className="flex flex-col items-center group">
               <div 
-                className="w-14 h-14 rounded-xl flex items-center justify-center mb-3 shadow-md transform transition-all duration-200 group-hover:scale-110 group-hover:-translate-y-1"
+                className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-3 shadow-md transform transition-all duration-200 group-hover:scale-110 group-hover:-translate-y-1"
                 style={{backgroundColor: `${COLORS.secondaryTeal}cc`}}
               >
-                <ClipboardCheck className="h-7 w-7 text-white" />
+                <ClipboardCheck className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
               </div>
-              <span className="text-sm font-semibold text-gray-700">{t('features.easyChecklist')}</span>
+              <span className="text-xs sm:text-sm font-semibold text-gray-700">{t('features.easyChecklist')}</span>
             </div>
             <div className="flex flex-col items-center group">
               <div 
-                className="w-14 h-14 rounded-xl flex items-center justify-center mb-3 shadow-md transform transition-all duration-200 group-hover:scale-110 group-hover:-translate-y-1"
+                className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-3 shadow-md transform transition-all duration-200 group-hover:scale-110 group-hover:-translate-y-1"
                 style={{backgroundColor: `${COLORS.secondaryTeal}cc`}}
               >
-                <Sun className="h-7 w-7 text-white" />
+                <Sun className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
               </div>
-              <span className="text-sm font-semibold text-gray-700">{t('features.weatherReady')}</span>
+              <span className="text-xs sm:text-sm font-semibold text-gray-700">{t('features.weatherReady')}</span>
             </div>
           </div>
         </main>

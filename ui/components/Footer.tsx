@@ -10,9 +10,9 @@ export default function Footer() {
 
   return (
     <footer className="w-full border-t border-gray-200 bg-white/80 backdrop-blur-sm">
-      <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between text-sm text-gray-500">
-        <p>{t('copyright', { year: currentYear })}</p>
-        <nav className="flex items-center gap-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col items-center gap-3 sm:flex-row sm:justify-between text-sm text-gray-500">
+        <p className="text-center sm:text-left">{t('copyright', { year: currentYear })}</p>
+        <nav className="flex flex-wrap items-center justify-center gap-3 sm:gap-6">
           <Link href="/privacy" className="hover:text-gray-700 transition-colors">
             {t('privacyPolicy')}
           </Link>

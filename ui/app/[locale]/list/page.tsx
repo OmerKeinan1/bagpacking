@@ -125,7 +125,7 @@ export default function ListPage() {
   return (
     <div className="min-h-screen bg-gray-50 pb-8 overflow-y-auto">
       {/* Header */}
-      <div className="sticky top-0 bg-white z-10 px-6 pt-6 pb-6 border-b border-gray-200">
+      <div className="sticky top-0 bg-white z-10 px-4 pt-4 pb-4 sm:px-6 sm:pt-6 sm:pb-6 border-b border-gray-200">
         <div className="max-w-4xl mx-auto">
           {/* Trip Summary */}
           <div className="bg-white rounded-lg p-4 border border-gray-200">
@@ -154,7 +154,7 @@ export default function ListPage() {
       </div>
 
       {/* Content */}
-      <div className="max-w-4xl mx-auto px-6 py-6">
+      <div className="max-w-4xl mx-auto px-4 py-4 sm:px-6 sm:py-6">
         <PackingList
           preFlightTasks={packingList.preFlightTasks}
           packingItems={packingList.packingItems}
