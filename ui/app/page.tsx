@@ -23,7 +23,7 @@ export default function Home() {
 
   return (
     <div 
-      className="h-screen overflow-hidden"
+      className="min-h-screen"
       style={{background: `linear-gradient(135deg, #ffffff 0%, ${COLORS.primaryBlue}30 30%, ${COLORS.warmAccent}20 70%, ${COLORS.secondaryTeal}15 100%)`}}
     >
       <div className="h-screen flex flex-col items-center justify-center px-6">

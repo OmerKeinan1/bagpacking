@@ -35,6 +35,7 @@ ui:
   
   env:
     NEXT_PUBLIC_API_URL: https://dev.pack-pals.com
+    NEXT_PUBLIC_GA_MEASUREMENT_ID: ""  # Add your GA4 Measurement ID for dev (optional)
 
 ingress:
   enabled: true

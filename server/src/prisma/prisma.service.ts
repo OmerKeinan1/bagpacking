@@ -17,8 +17,15 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   }
 
   async onModuleInit() {
-    await this.$connect();
-    this.logger.log('Prisma connected to database');
+    try {
+      await this.$connect();
+      this.logger.log('Prisma connected to database');
+    } catch (error) {
+      this.logger.error(
+        'Failed to connect to database - server will start in degraded mode',
+        error instanceof Error ? error.message : error,
+      );
+    }
   }
 
   async onModuleDestroy() {

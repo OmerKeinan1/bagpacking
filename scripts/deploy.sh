@@ -31,7 +31,7 @@ REGION=$([ "$ENVIRONMENT" == "dev" ] && echo "us-central1" || echo "europe-west1
 NAMESPACE="default"
 
 echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN}  PackPals Deployment - ${ENVIRONMENT^^}${NC}"
+echo -e "${GREEN}  PackPals Deployment - $(echo ${ENVIRONMENT} | tr '[:lower:]' '[:upper:]')${NC}"
 echo -e "${GREEN}========================================${NC}"
 echo ""
 
@@ -52,6 +52,7 @@ echo ""
 echo -e "${YELLOW}Building Docker images...${NC}"
 IMAGE_TAG=$(git rev-parse --short HEAD || echo "latest")
 REGISTRY="gcr.io/packpartner-${ENVIRONMENT}"
+API_URL=$([ "$ENVIRONMENT" == "dev" ] && echo "https://dev.pack-pals.com" || echo "https://pack-pals.com")
 
 echo -e "${BLUE}Building server image...${NC}"
 docker build -t ${REGISTRY}/packpartner-server:${IMAGE_TAG} ./server
@@ -59,7 +60,9 @@ docker push ${REGISTRY}/packpartner-server:${IMAGE_TAG}
 echo -e "${GREEN}✓ Server image pushed${NC}"
 
 echo -e "${BLUE}Building UI image...${NC}"
-docker build -t ${REGISTRY}/packpartner-ui:${IMAGE_TAG} ./ui
+docker build -t ${REGISTRY}/packpartner-ui:${IMAGE_TAG} \
+  --build-arg NEXT_PUBLIC_API_URL=${API_URL} \
+  ./ui
 docker push ${REGISTRY}/packpartner-ui:${IMAGE_TAG}
 echo -e "${GREEN}✓ UI image pushed${NC}"
 echo ""
