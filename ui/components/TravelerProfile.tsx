@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, memo } from 'react';
 import { User, Calendar, ArrowLeft, Feather, Package } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 const COLORS = {
   // Primary (60%)
@@ -25,21 +26,33 @@ interface TravelerProfileProps {
   selectedPackingStyle?: string;
 }
 
-const genderOptions = [
-  { id: 'male', label: 'Male', emoji: '♂' },
-  { id: 'female', label: 'Female', emoji: '♀' },
-  { id: 'other', label: 'Intersex', emoji: '⚥' },
+const genderOptionsBase = [
+  { id: 'male', emoji: '♂' },
+  { id: 'female', emoji: '♀' },
+  { id: 'other', emoji: '⚥' },
 ];
 
-const packingStyleOptions = [
-  { id: 'light', label: 'Light Packer', description: 'I pack only essentials', icon: Feather },
-  { id: 'heavy', label: 'Heavy Packer', description: 'I like to be prepared', icon: Package },
+const packingStyleOptionsBase = [
+  { id: 'light', icon: Feather },
+  { id: 'heavy', icon: Package },
 ];
 
 function TravelerProfile({ onComplete, onBack, selectedGender = '', selectedAge = 25, selectedPackingStyle = '' }: TravelerProfileProps) {
+  const t = useTranslations('travelerProfile');
   const [gender, setGender] = useState(selectedGender);
   const [age, setAge] = useState(selectedAge);
   const [packingStyle, setPackingStyle] = useState(selectedPackingStyle);
+
+  const genderOptions = genderOptionsBase.map(opt => ({
+    ...opt,
+    label: t(`genderOptions.${opt.id}` as any)
+  }));
+
+  const packingStyleOptions = packingStyleOptionsBase.map(opt => ({
+    ...opt,
+    label: t(`packingStyleOptions.${opt.id}` as any),
+    description: t(`packingStyleOptions.${opt.id}Desc` as any)
+  }));
 
   const handleContinue = useCallback(() => {
     if (gender && age && packingStyle) {
@@ -66,17 +79,17 @@ function TravelerProfile({ onComplete, onBack, selectedGender = '', selectedAge 
   return (
     <div className="max-w-2xl mx-auto">
       <h2 className="text-2xl font-bold text-gray-900 mb-1 text-center">
-        Tell us about yourself
+        {t('heading')}
       </h2>
       <p className="text-sm text-gray-600 text-center mb-6">
-        This helps us personalize your packing list
+        {t('subheading')}
       </p>
 
       {/* Gender Selection */}
       <div className="mb-6">
         <label className="flex items-center gap-2 text-sm font-semibold text-gray-900 mb-3">
           <User className="w-4 h-4" style={{color: COLORS.primaryBlue}} />
-          I identify as
+          {t('genderLabel')}
         </label>
         <div className="grid grid-cols-3 gap-3">
           {genderOptions.map((option) => (
@@ -110,7 +123,7 @@ function TravelerProfile({ onComplete, onBack, selectedGender = '', selectedAge 
         <label className="flex items-center justify-between text-sm font-semibold text-gray-900 mb-3">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4" style={{color: COLORS.primaryBlue}} />
-            Age
+            {t('ageLabel')}
           </div>
           <span className="text-2xl font-bold" style={{color: COLORS.primaryBlue}}>
             {age}
@@ -139,7 +152,7 @@ function TravelerProfile({ onComplete, onBack, selectedGender = '', selectedAge 
       <div className="mb-6">
         <label className="flex items-center gap-2 text-sm font-semibold text-gray-900 mb-3">
           <Package className="w-4 h-4" style={{color: COLORS.primaryBlue}} />
-          Packing style
+          {t('packingStyleLabel')}
         </label>
         <div className="grid grid-cols-2 gap-3">
           {packingStyleOptions.map((option) => {
@@ -148,7 +161,7 @@ function TravelerProfile({ onComplete, onBack, selectedGender = '', selectedAge 
               <button
                 key={option.id}
                 onClick={() => setPackingStyle(option.id)}
-                className={`p-4 rounded-xl border-2 transition-all text-left ${
+                className={`p-4 rounded-xl border-2 transition-all text-start ${
                   packingStyle === option.id
                     ? 'border-transparent shadow-lg'
                     : 'border-gray-200 hover:border-gray-300'
@@ -190,7 +203,7 @@ function TravelerProfile({ onComplete, onBack, selectedGender = '', selectedAge 
           color: isValid ? '#ffffff' : '#9ca3af'
         }}
       >
-        {isValid ? 'Continue' : 'Complete your profile'}
+        {isValid ? t('continueButton') : t('completeProfile')}
       </button>
 
       {/* Back Button */}
@@ -199,7 +212,7 @@ function TravelerProfile({ onComplete, onBack, selectedGender = '', selectedAge 
         className="w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
       >
         <ArrowLeft className="w-4 h-4" />
-        Back
+        {t('backButton')}
       </button>
     </div>
   );

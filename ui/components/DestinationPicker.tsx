@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useCallback, memo, useRef, useEffect } from 'react';
 import { MapPin, X, ArrowLeft } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 // Unified travel app color palette
 const COLORS = {
@@ -166,6 +167,7 @@ const DESTINATIONS_BY_REGION = {
 
 
 function DestinationPicker({ onSelect, onBack, selected }: DestinationPickerProps) {
+  const t = useTranslations('destinationPicker');
   const [inputValue, setInputValue] = useState('');
   const [selectedDestinations, setSelectedDestinations] = useState<string[]>(selected);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -267,10 +269,10 @@ function DestinationPicker({ onSelect, onBack, selected }: DestinationPickerProp
     <div className="max-w-2xl mx-auto">
       <div className="text-center mb-6">
         <h2 className="text-3xl font-bold text-gray-900 mb-2">
-          Where are we flying to today?
+          {t('heading')}
         </h2>
         <p className="text-sm text-gray-600">
-          Type a city or country name
+          {t('subheading')}
         </p>
       </div>
 
@@ -284,7 +286,7 @@ function DestinationPicker({ onSelect, onBack, selected }: DestinationPickerProp
           <input
             ref={inputRef}
             type="text"
-            placeholder="e.g., Paris, Tokyo, New York..."
+            placeholder={t('placeholder')}
             value={inputValue}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
@@ -308,7 +310,7 @@ function DestinationPicker({ onSelect, onBack, selected }: DestinationPickerProp
               <button
                 key={dest.name}
                 onClick={() => handleSelect(dest.name)}
-                className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors text-left border-b last:border-b-0"
+                className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors text-start border-b last:border-b-0"
                 style={{
                   backgroundColor: index === focusedIndex ? `${COLORS.primaryBlue}20` : 'transparent',
                 }}
@@ -328,7 +330,7 @@ function DestinationPicker({ onSelect, onBack, selected }: DestinationPickerProp
             style={{borderColor: COLORS.primary}}
           >
             <p className="text-sm text-gray-600 text-center">
-              No matches found. Press <kbd className="px-2 py-1 bg-gray-100 rounded text-xs">Enter</kbd> to add "{inputValue}"
+              {t('noMatches', { value: inputValue })}
             </p>
           </div>
         )}
@@ -338,7 +340,7 @@ function DestinationPicker({ onSelect, onBack, selected }: DestinationPickerProp
       {selectedDestinations.length > 0 && (
         <div className="mb-6">
           <p className="text-xs font-semibold text-gray-600 mb-3 uppercase tracking-wide">
-            Selected Destinations ({selectedDestinations.length})
+            {t('selectedDestinations', { count: selectedDestinations.length })}
           </p>
           <div className="flex flex-wrap gap-2">
             {selectedDestinations.map((dest) => (
@@ -370,7 +372,7 @@ function DestinationPicker({ onSelect, onBack, selected }: DestinationPickerProp
           className="w-full py-4 text-white font-bold rounded-xl text-base shadow-lg transform transition-all duration-200 hover:scale-[1.02] hover:shadow-xl active:scale-95 mb-3"
           style={{background: `linear-gradient(135deg, ${COLORS.primaryBlue} 0%, ${COLORS.secondaryTeal} 100%)`}}
         >
-          Continue →
+          {t('continueButton')}
         </button>
       )}
 
@@ -380,7 +382,7 @@ function DestinationPicker({ onSelect, onBack, selected }: DestinationPickerProp
         className="w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
       >
         <ArrowLeft className="w-4 h-4" />
-        Back
+        {t('backButton')}
       </button>
     </div>
   );

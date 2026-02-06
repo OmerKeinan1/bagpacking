@@ -14,6 +14,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 // Unified travel app color palette
 const COLORS = {
@@ -308,7 +309,18 @@ function PackingList({
   onToggleTask,
   onToggleItem,
 }: PackingListProps) {
+  const t = useTranslations('packingList');
   const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
+
+  const categoryTranslations = useMemo(() => ({
+    'Clothing': t('categories.clothing'),
+    'Accessories': t('categories.accessories'),
+    'Toiletries': t('categories.toiletries'),
+    'Electronics': t('categories.electronics'),
+    'Documents': t('categories.documents'),
+    'Medications': t('categories.medications'),
+    'Entertainment': t('categories.entertainment'),
+  }), [t]);
 
   const toggleCategory = useCallback((category: string) => {
     setCollapsedCategories((prev) => {
@@ -351,10 +363,10 @@ function PackingList({
                     className="w-full flex items-center gap-3 no-print-btn"
                   >
                     <Icon className="w-5 h-5 text-gray-600" />
-                    <h3 className="font-semibold text-base text-gray-900 flex-1 text-left">{category.category}</h3>
+                    <h3 className="font-semibold text-base text-gray-900 flex-1 text-start">{categoryTranslations[category.category as keyof typeof categoryTranslations] || category.category}</h3>
                     <div className="bg-gray-100 px-3 py-1 rounded-md">
                       <span className="text-sm font-semibold text-gray-700">
-                        {checked} / {total}
+                        {t('progress', { checked, total })}
                       </span>
                     </div>
                     <ChevronDown
@@ -389,9 +401,9 @@ function PackingList({
             style={{background: `linear-gradient(135deg, ${COLORS.primaryBlue} 0%, ${COLORS.secondaryTeal} 100%)`}}
           >
             <p className="text-2xl font-bold text-white">
-              🎉 All packed & ready!
+              {t('completion.title')}
             </p>
-            <p className="text-white text-opacity-90 mt-1">Have an amazing trip!</p>
+            <p className="text-white text-opacity-90 mt-1">{t('completion.subtitle')}</p>
           </div>
         )}
     </div>

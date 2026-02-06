@@ -1,7 +1,8 @@
 'use client';
 
-import { memo, useState, useEffect } from 'react';
+import { memo, useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 
 const COLORS = {
   primaryBlue: '#4A90E2',
@@ -9,23 +10,24 @@ const COLORS = {
   warmAccent: '#FFB4A2',
 };
 
-const loadingMessages = [
-  'Checking the weather forecast...',
-  'Packing your essentials...',
-  'Adding travel must-haves...',
-  'Organizing your suitcase...',
-  'Almost ready for takeoff...',
-];
-
 function LoadingAnimation() {
+  const t = useTranslations('loading');
   const [messageIndex, setMessageIndex] = useState(0);
+
+  const loadingMessages = useMemo(() => [
+    t('messages.weather'),
+    t('messages.packing'),
+    t('messages.adding'),
+    t('messages.organizing'),
+    t('messages.ready'),
+  ], [t]);
 
   useEffect(() => {
     const interval = setInterval(() => {
       setMessageIndex((prev) => (prev + 1) % loadingMessages.length);
     }, 2000);
     return () => clearInterval(interval);
-  }, []);
+  }, [loadingMessages.length]);
 
   return (
     <div className="h-screen overflow-hidden bg-gray-50 flex flex-col items-center justify-center px-6">
@@ -68,7 +70,7 @@ function LoadingAnimation() {
 
       {/* Loading text */}
       <h2 className="text-2xl font-bold text-gray-900 mb-3 text-center">
-        Creating your packing list
+        {t('heading')}
       </h2>
       
       {/* Animated loading message */}

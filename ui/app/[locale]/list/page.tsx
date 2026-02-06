@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/routing';
 import { ArrowLeft, RotateCcw, Download } from 'lucide-react';
+import { useTranslations, useLocale } from 'next-intl';
 
 // Unified travel app color palette
 const COLORS = {
@@ -50,6 +51,8 @@ interface TripData {
 }
 
 export default function ListPage() {
+  const t = useTranslations('listPage');
+  const locale = useLocale();
   const router = useRouter();
   const [checkedTasks, setCheckedTasks] = useState<Set<string>>(new Set());
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
@@ -141,7 +144,7 @@ export default function ListPage() {
                 </p>
                 {tripData.activities.length > 0 && (
                   <p className="text-xs font-medium mt-1" style={{color: COLORS.primaryBlue}}>
-                    {tripData.activities.length} {tripData.activities.length === 1 ? 'activity' : 'activities'}
+                    {tripData.activities.length} {tripData.activities.length === 1 ? t('activity') : t('activities')}
                   </p>
                 )}
               </div>
@@ -168,7 +171,7 @@ export default function ListPage() {
             className="flex-1 py-4 border border-gray-300 bg-white text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
           >
             <RotateCcw className="w-5 h-5" />
-            Plan Another Trip
+            {t('planAnotherTrip')}
           </button>
           <button
             onClick={handlePrint}
@@ -176,7 +179,7 @@ export default function ListPage() {
             style={{background: `linear-gradient(135deg, ${COLORS.primaryBlue} 0%, ${COLORS.secondaryTeal} 100%)`}}
           >
             <Download className="w-5 h-5" />
-            Print or Save List
+            {t('printOrSave')}
           </button>
         </div>
       </div>
@@ -212,11 +215,12 @@ function formatDateRange(startDate: string, endDate: string): string {
   const end = new Date(endDate);
   
   const formatOptions: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
-  const startFormatted = start.toLocaleDateString('en-US', formatOptions);
-  const endFormatted = end.toLocaleDateString('en-US', formatOptions);
+  const startFormatted = start.toLocaleDateString(locale, formatOptions);
+  const endFormatted = end.toLocaleDateString(locale, formatOptions);
   
   // Calculate days
   const durationDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
   
-  return `${startFormatted} - ${endFormatted} (${durationDays} ${durationDays === 1 ? 'day' : 'days'})`;
+  const t = useTranslations('listPage');
+  return `${startFormatted} - ${endFormatted} (${durationDays} ${durationDays === 1 ? t('day') : t('days')})`;
 }

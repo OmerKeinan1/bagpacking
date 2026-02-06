@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback, useEffect, memo } from 'react';
 import { format, addMonths, setMonth as setDateMonth, setYear as setDateYear, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isSameDay, isBefore, isWithinInterval, getMonth, getYear } from 'date-fns';
 import { ChevronLeft, ChevronRight, Calendar, ArrowLeft } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 // Unified travel app color palette
 const COLORS = {
@@ -27,6 +28,7 @@ interface DateRangePickerProps {
 }
 
 function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePickerProps) {
+  const t = useTranslations('dateRangePicker');
   const today = useMemo(() => new Date(), []);
   const [month, setMonth] = useState<Date>(today);
   const [rangeStart, setRangeStart] = useState<Date | null>(() => 
@@ -35,6 +37,17 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
   const [rangeEnd, setRangeEnd] = useState<Date | null>(() => 
     endDate ? new Date(endDate) : null
   );
+
+  const monthNames = useMemo(() => [
+    t('months.january'), t('months.february'), t('months.march'), t('months.april'),
+    t('months.may'), t('months.june'), t('months.july'), t('months.august'),
+    t('months.september'), t('months.october'), t('months.november'), t('months.december')
+  ], [t]);
+
+  const weekDayNames = useMemo(() => [
+    t('weekDays.su'), t('weekDays.mo'), t('weekDays.tu'), t('weekDays.we'),
+    t('weekDays.th'), t('weekDays.fr'), t('weekDays.sa')
+  ], [t]);
 
   // Generate calendar days
   const calendarDays = useMemo(() => {
@@ -99,7 +112,6 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
     setMonth(prev => setDateYear(prev, parseInt(e.target.value)));
   }, []);
 
-  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const currentYear = today.getFullYear();
   const years = Array.from({ length: 6 }, (_, i) => currentYear + i);
 
@@ -113,15 +125,13 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
   const isDisabled = (day: Date) => isBefore(day, today) && !isSameDay(day, today);
   const isToday = (day: Date) => isSameDay(day, today);
 
-  const weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-
   return (
     <div className="flex flex-col max-w-md mx-auto">
       <h2 className="text-2xl font-bold text-gray-900 mb-1 text-center">
-        When is your trip?
+        {t('heading')}
       </h2>
       <p className="text-sm text-gray-600 text-center mb-4">
-        Select your travel dates
+        {t('subheading')}
       </p>
 
       {/* Date Summary */}
@@ -135,10 +145,10 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
         >
           <div className="flex items-center gap-2 mb-1">
             <Calendar className="w-4 h-4" style={{color: COLORS.primaryBlue}} />
-            <span className="text-xs font-semibold text-gray-600">Departure</span>
+            <span className="text-xs font-semibold text-gray-600">{t('departureLabel')}</span>
           </div>
           <div className="text-lg font-bold text-gray-900">
-            {rangeStart ? format(rangeStart, 'MMM d, yyyy') : 'Select date'}
+            {rangeStart ? format(rangeStart, 'MMM d, yyyy') : t('selectDate')}
           </div>
         </div>
         <div 
@@ -150,10 +160,10 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
         >
           <div className="flex items-center gap-2 mb-1">
             <Calendar className="w-4 h-4" style={{color: COLORS.secondaryTeal}} />
-            <span className="text-xs font-semibold text-gray-600">Return</span>
+            <span className="text-xs font-semibold text-gray-600">{t('returnLabel')}</span>
           </div>
           <div className="text-lg font-bold text-gray-900">
-            {rangeEnd ? format(rangeEnd, 'MMM d, yyyy') : 'Select date'}
+            {rangeEnd ? format(rangeEnd, 'MMM d, yyyy') : t('selectDate')}
           </div>
         </div>
       </div>
@@ -174,7 +184,7 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
               onChange={handleMonthChange}
               className="font-bold text-gray-900 bg-transparent border-none focus:ring-0 cursor-pointer text-base"
             >
-              {MONTHS.map((m, i) => (
+              {monthNames.map((m, i) => (
                 <option key={m} value={i}>{m}</option>
               ))}
             </select>
@@ -198,7 +208,7 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
 
         {/* Week Days Header */}
         <div className="grid grid-cols-7 gap-1 mb-2">
-          {weekDays.map(day => (
+          {weekDayNames.map(day => (
             <div key={day} className="text-center text-xs font-semibold text-gray-500 py-2">
               {day}
             </div>
@@ -271,7 +281,7 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
           color: isValid ? '#ffffff' : '#9ca3af'
         }}
       >
-        {isValid ? 'Generate Packing List' : 'Select dates'}
+        {isValid ? t('generateButton') : t('selectDatesButton')}
       </button>
 
       {/* Back Button */}
@@ -280,7 +290,7 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
         className="w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 mt-3"
       >
         <ArrowLeft className="w-4 h-4" />
-        Back
+        {t('backButton')}
       </button>
     </div>
   );

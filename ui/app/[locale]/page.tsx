@@ -1,7 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/routing';
 import { Zap, ClipboardCheck, Sun } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 // Unified travel app color palette
 const COLORS = {
@@ -19,6 +20,7 @@ const COLORS = {
 };
 
 export default function Home() {
+  const t = useTranslations('home');
   const router = useRouter();
 
   return (
@@ -42,15 +44,15 @@ export default function Home() {
             className="text-5xl font-extrabold mb-4 bg-clip-text text-transparent"
             style={{backgroundImage: `linear-gradient(135deg, ${COLORS.primaryBlue} 0%, ${COLORS.secondaryTeal} 100%)`}}
           >
-            Pack Pals
+            {t('title')}
           </h1>
 
           {/* Main Question */}
           <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            Where are we flying to today?
+            {t('subtitle')}
           </h2>
           <p className="text-lg text-gray-600 mb-10">
-            Let&apos;s create the perfect packing list for your trip
+            {t('description')}
           </p>
 
           {/* CTA Button - Vibrant with hover effect */}
@@ -59,7 +61,7 @@ export default function Home() {
             className="w-full py-4 px-8 text-white font-bold rounded-xl text-lg shadow-2xl transform transition-all duration-200 hover:scale-105 hover:shadow-2xl active:scale-95"
             style={{background: `linear-gradient(135deg, ${COLORS.secondaryTeal}cc 0%, ${COLORS.secondaryTeal}cc 100%)`}}
           >
-            Start Packing
+            {t('cta')}
           </button>
 
           {/* Features with vibrant colors */}
@@ -71,7 +73,7 @@ export default function Home() {
               >
                 <Zap className="h-7 w-7 text-white" />
               </div>
-              <span className="text-sm font-semibold text-gray-700">Smart Lists</span>
+              <span className="text-sm font-semibold text-gray-700">{t('features.smartLists')}</span>
             </div>
             <div className="flex flex-col items-center group">
               <div 
@@ -80,7 +82,7 @@ export default function Home() {
               >
                 <ClipboardCheck className="h-7 w-7 text-white" />
               </div>
-              <span className="text-sm font-semibold text-gray-700">Easy Checklist</span>
+              <span className="text-sm font-semibold text-gray-700">{t('features.easyChecklist')}</span>
             </div>
             <div className="flex flex-col items-center group">
               <div 
@@ -89,7 +91,7 @@ export default function Home() {
               >
                 <Sun className="h-7 w-7 text-white" />
               </div>
-              <span className="text-sm font-semibold text-gray-700">Weather Ready</span>
+              <span className="text-sm font-semibold text-gray-700">{t('features.weatherReady')}</span>
             </div>
           </div>
         </main>

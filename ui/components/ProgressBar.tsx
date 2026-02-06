@@ -2,6 +2,7 @@
 
 import { memo, useRef, useEffect, useState } from 'react';
 import { MapPin, Calendar, Sparkles } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 // Unified travel app color palette
 const COLORS = {
@@ -23,17 +24,23 @@ interface ProgressBarProps {
   totalSteps: number;
 }
 
-const stepConfig = [
-  { label: 'Profile', icon: MapPin, color: COLORS.primaryBlue, emoji: '👤', image: '/profile.png' },
-  { label: 'Destination', icon: MapPin, color: COLORS.primaryDark, emoji: '📍', image: '/destination.png' },
-  { label: 'Activities', icon: Sparkles, color: COLORS.warmAccent, emoji: '⚡', image: '/activities.png' },
-  { label: 'When', icon: Calendar, color: COLORS.secondaryTeal, emoji: '📅', image: '/calendar.png' },
+const stepConfigBase = [
+  { key: 'profile', icon: MapPin, color: COLORS.primaryBlue, emoji: '👤', image: '/profile.png' },
+  { key: 'destination', icon: MapPin, color: COLORS.primaryDark, emoji: '📍', image: '/destination.png' },
+  { key: 'activities', icon: Sparkles, color: COLORS.warmAccent, emoji: '⚡', image: '/activities.png' },
+  { key: 'when', icon: Calendar, color: COLORS.secondaryTeal, emoji: '📅', image: '/calendar.png' },
 ];
 
 function ProgressBar({ currentStep, totalSteps }: ProgressBarProps) {
+  const t = useTranslations('progressBar.steps');
   const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
   const prevStepRef = useRef(currentStep);
   const [facingLeft, setFacingLeft] = useState(false);
+
+  const stepConfig = stepConfigBase.map(step => ({
+    ...step,
+    label: t(step.key as any)
+  }));
 
   useEffect(() => {
     if (currentStep < prevStepRef.current) {

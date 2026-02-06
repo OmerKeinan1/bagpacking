@@ -1,7 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import ErrorBoundary from "@/components/ErrorBoundary";
-import Footer from "@/components/Footer";
-import GoogleAnalytics from "@/components/GoogleAnalytics";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -32,35 +29,5 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || '';
-
-  return (
-    <html lang="en">
-      <head>
-        <link rel="apple-touch-icon" href="/icons/icon.svg" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-      </head>
-      <body className="font-sans antialiased min-h-screen flex flex-col">
-        <GoogleAnalytics measurementId={gaId} />
-        <ErrorBoundary>
-          <main className="flex-1">
-            {children}
-          </main>
-          <Footer />
-        </ErrorBoundary>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              if ('serviceWorker' in navigator) {
-                window.addEventListener('load', function() {
-                  navigator.serviceWorker.register('/sw.js');
-                });
-              }
-            `,
-          }}
-        />
-      </body>
-    </html>
-  );
+  return children;
 }

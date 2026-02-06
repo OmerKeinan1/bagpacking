@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/routing';
 import { AlertCircle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 // Unified travel app color palette
 const COLORS = {
@@ -37,6 +38,7 @@ export interface TripData {
 }
 
 export default function WizardPage() {
+  const t = useTranslations('wizard');
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [tripData, setTripData] = useState<TripData>({
@@ -94,7 +96,7 @@ export default function WizardPage() {
       router.push('/list');
     } catch (error) {
       console.error('Error generating list:', error);
-      setError('Failed to generate packing list. Please try again.');
+      setError(t('errorMessage'));
     } finally {
       setIsLoading(false);
     }
@@ -119,7 +121,7 @@ export default function WizardPage() {
             onClick={() => setError(null)} 
             className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            Try Again
+            {t('tryAgainButton')}
           </button>
         </div>
       </div>
