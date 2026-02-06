@@ -62,12 +62,19 @@ ui:
 
 ingress:
   enabled: true
-  className: gce
   annotations:
     kubernetes.io/ingress.global-static-ip-name: packpartner-prod-ip
     networking.gke.io/managed-certificates: packpartner-prod-cert
   hosts:
     - host: pack-pals.com
+      paths:
+        - path: /api
+          pathType: Prefix
+          service: server
+        - path: /
+          pathType: Prefix
+          service: ui
+    - host: www.pack-pals.com
       paths:
         - path: /api
           pathType: Prefix

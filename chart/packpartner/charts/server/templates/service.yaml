@@ -4,6 +4,8 @@ metadata:
   name: {{ include "server.fullname" . }}
   labels:
     {{- include "server.labels" . | nindent 4 }}
+  annotations:
+    cloud.google.com/backend-config: '{"default": "{{ $.Release.Name }}-backend-config"}'
 spec:
   type: {{ .Values.service.type }}
   ports:
