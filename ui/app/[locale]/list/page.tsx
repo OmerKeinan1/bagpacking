@@ -140,7 +140,7 @@ export default function ListPage() {
                     : tripData.destination[0]?.replace(/_/g, ' ')}
                 </p>
                 <p className="text-sm text-gray-600">
-                  {formatDateRange(tripData.startDate, tripData.endDate)}
+                  {formatDateRange(tripData.startDate, tripData.endDate, t)}
                 </p>
                 {tripData.activities.length > 0 && (
                   <p className="text-xs font-medium mt-1" style={{color: COLORS.primaryBlue}}>
@@ -210,17 +210,16 @@ function getDestinationEmoji(destinations: string[]): string {
   return emojis[destination] || '✈️';
 }
 
-function formatDateRange(startDate: string, endDate: string): string {
+function formatDateRange(startDate: string, endDate: string, t: any): string {
   const start = new Date(startDate);
   const end = new Date(endDate);
   
   const formatOptions: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
-  const startFormatted = start.toLocaleDateString(locale, formatOptions);
-  const endFormatted = end.toLocaleDateString(locale, formatOptions);
+  const startFormatted = start.toLocaleDateString('en-US', formatOptions);
+  const endFormatted = end.toLocaleDateString('en-US', formatOptions);
   
   // Calculate days
   const durationDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
   
-  const t = useTranslations('listPage');
   return `${startFormatted} - ${endFormatted} (${durationDays} ${durationDays === 1 ? t('day') : t('days')})`;
 }
