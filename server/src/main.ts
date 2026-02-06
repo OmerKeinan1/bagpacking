@@ -52,4 +52,4 @@ async function bootstrap() {
   console.log(`🚀 Server running on http://localhost:${port}`);
   console.log(`📊 Health check: http://localhost:${port}/api/health/readiness`);
 }
-bootstrap();
+void bootstrap();

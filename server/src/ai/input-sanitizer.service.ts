@@ -49,8 +49,10 @@ export class InputSanitizerService {
 
     return input
       // Remove control characters
+      // eslint-disable-next-line no-control-regex
       .replace(/[\x00-\x1F\x7F]/g, '')
       // Remove potential markdown injection
+      // eslint-disable-next-line no-useless-escape
       .replace(/[`*_~\[\]]/g, '')
       // Limit length
       .slice(0, 500)
