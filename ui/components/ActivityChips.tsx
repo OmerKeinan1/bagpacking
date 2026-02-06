@@ -204,7 +204,7 @@ function ActivityChips({
                   <Icon className={`w-7 h-7 ${isSelected ? 'text-indigo-600' : 'text-gray-600'}`} />
                 </div>
                 <span className={`font-medium text-sm ${isSelected ? 'text-gray-900' : 'text-gray-700'}`}>
-                  {label}
+                  {activity.name}
                 </span>
               </div>
               {isSelected && (
