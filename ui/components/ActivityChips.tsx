@@ -46,6 +46,7 @@ interface ActivityOption {
   id: string;
   icon: LucideIcon;
   background: string;
+  label?: string;  // Added by useMemo from translations
 }
 
 const activitiesBase: ActivityOption[] = [
@@ -204,7 +205,7 @@ function ActivityChips({
                   <Icon className={`w-7 h-7 ${isSelected ? 'text-indigo-600' : 'text-gray-600'}`} />
                 </div>
                 <span className={`font-medium text-sm ${isSelected ? 'text-gray-900' : 'text-gray-700'}`}>
-                  {activity.name}
+                  {activity.label || activity.id}
                 </span>
               </div>
               {isSelected && (
