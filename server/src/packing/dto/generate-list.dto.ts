@@ -11,7 +11,7 @@ export class GenerateListDto {
   age: number;
 
   @IsString()
-  @IsIn(['light', 'heavy'])
+  @IsIn(['backpack', 'hikingpack', 'suitcase', 'trolley'])
   packingStyle: string;
 
   @IsArray()
@@ -40,4 +40,9 @@ export class GenerateListDto {
   @MaxLength(500)
   @IsOptional()
   customNotes?: string;
+
+  @IsString()
+  @IsIn(['en', 'he'])
+  @IsOptional()
+  locale?: string;
 }

@@ -2,8 +2,8 @@
 
 import { useState, useMemo, useCallback, useEffect, memo } from 'react';
 import { format, addMonths, setMonth as setDateMonth, setYear as setDateYear, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isSameDay, isBefore, isWithinInterval, getMonth, getYear } from 'date-fns';
-import { ChevronLeft, ChevronRight, Calendar, ArrowLeft } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { ChevronLeft, ChevronRight, Calendar, ArrowLeft, ArrowRight } from 'lucide-react';
+import { useTranslations, useLocale } from 'next-intl';
 
 // Unified travel app color palette
 const COLORS = {
@@ -29,6 +29,8 @@ interface DateRangePickerProps {
 
 function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePickerProps) {
   const t = useTranslations('dateRangePicker');
+  const locale = useLocale();
+  const isRTL = locale === 'he';
   const today = useMemo(() => new Date(), []);
   const [month, setMonth] = useState<Date>(today);
   const [rangeStart, setRangeStart] = useState<Date | null>(() => 
@@ -175,8 +177,9 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
           <button
             onClick={goToPreviousMonth}
             className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+            aria-label="Previous month"
           >
-            <ChevronLeft className="w-5 h-5 text-gray-600" />
+            {isRTL ? <ChevronRight className="w-5 h-5 text-gray-600" /> : <ChevronLeft className="w-5 h-5 text-gray-600" />}
           </button>
           <div className="flex items-center gap-2">
             <select
@@ -201,8 +204,9 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
           <button
             onClick={goToNextMonth}
             className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+            aria-label="Next month"
           >
-            <ChevronRight className="w-5 h-5 text-gray-600" />
+            {isRTL ? <ChevronLeft className="w-5 h-5 text-gray-600" /> : <ChevronRight className="w-5 h-5 text-gray-600" />}
           </button>
         </div>
 
@@ -250,9 +254,9 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
                   borderRadius: isStart && isEnd 
                     ? '0.5rem'
                     : isStart 
-                      ? '0.5rem 0 0 0.5rem' 
+                      ? (isRTL ? '0 0.5rem 0.5rem 0' : '0.5rem 0 0 0.5rem')
                       : isEnd 
-                        ? '0 0.5rem 0.5rem 0' 
+                        ? (isRTL ? '0.5rem 0 0 0.5rem' : '0 0.5rem 0.5rem 0')
                         : inRange 
                           ? '0' 
                           : '0.5rem',
@@ -287,9 +291,11 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
       {/* Back Button */}
       <button
         onClick={onBack}
-        className="w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 mt-3"
+        className={`w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 mt-3 ${
+          isRTL ? 'flex-row-reverse' : ''
+        }`}
       >
-        <ArrowLeft className="w-4 h-4" />
+        {isRTL ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
         {t('backButton')}
       </button>
     </div>

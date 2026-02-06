@@ -16,9 +16,10 @@ import {
   TreePine,
   CornerDownLeft,
   ArrowLeft,
+  ArrowRight,
   type LucideIcon,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 
 // Unified travel app color palette
 const COLORS = {
@@ -130,6 +131,7 @@ function ActivityChips({
   customNotes: initialNotes,
 }: ActivityChipsProps) {
   const t = useTranslations('activityChips');
+  const locale = useLocale();
   const [selected, setSelected] = useState<string[]>(initialActivities);
   const [notes, setNotes] = useState(initialNotes);
 
@@ -260,9 +262,11 @@ function ActivityChips({
         {/* Back Button */}
         <button
           onClick={onBack}
-          className="w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+          className={`w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 ${
+            locale === 'he' ? 'flex-row-reverse' : ''
+          }`}
         >
-          <ArrowLeft className="w-4 h-4" />
+          {locale === 'he' ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
           {t('backButton')}
         </button>
       </div>

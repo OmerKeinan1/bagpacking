@@ -35,12 +35,15 @@ const COLORS = {
 const getItemIcon = (itemName: string): string | null => {
   const name = itemName.toLowerCase();
   
-  // Custom icons
-  if (name.includes('underwear') || name.includes('panties') || name.includes('bras')) return '/icons/underwear.png';
-  if (name.includes('shampoo') || name.includes('conditioner')) return '/icons/shampoo.png';
-  if (name.includes('deodorant')) return '/icons/deodorant.png';
+  // Custom icons (with Hebrew support)
+  if (name.includes('underwear') || name.includes('panties') || name.includes('bras') || 
+      name.includes('תחתונים') || name.includes('חזיות')) return '/icons/underwear.png';
+  if (name.includes('shampoo') || name.includes('conditioner') || 
+      name.includes('שמפו') || name.includes('מרכך')) return '/icons/shampoo.png';
+  if (name.includes('deodorant') || name.includes('דאודורנט')) return '/icons/deodorant.png';
   if (name.includes('face wash') || name.includes('cleanser')) return '/icons/facewash.png';
-  if (name.includes('hairbrush') || name.includes('hair brush') || name.includes('comb')) return '/icons/hairbrush.png';
+  if (name.includes('hairbrush') || name.includes('hair brush') || name.includes('comb') || 
+      name.includes('מברשת שיער')) return '/icons/hairbrush.png';
   
   return null;
 };
@@ -50,81 +53,87 @@ const getItemEmoji = (itemName: string, category: string): string => {
   const name = itemName.toLowerCase();
   
   // Clothing - Shirts (check specific types first before generic)
-  if (name.includes('t-shirt') || name === 't-shirts') return '👕';
-  if (name.includes('going out') || name.includes('dress shirt') || name.includes('evening') || name.includes('formal shirt')) return '👔';
-  if (name.includes('casual shirt') || name.includes('button')) return '🎽';
+  if (name.includes('t-shirt') || name === 't-shirts' || name.includes('טי שירט')) return '👕';
+  if (name.includes('going out') || name.includes('dress shirt') || name.includes('evening') || name.includes('formal shirt') || 
+      name.includes('יציאה') || name.includes('רשמי')) return '👔';
+  if (name.includes('casual shirt') || name.includes('button') || name.includes('קז\'ואל')) return '🎽';
   if (name.includes('polo')) return '🏌️';
   if (name.includes('blouse')) return '👚';
   if (name.includes('sweater') || name.includes('hoodie') || name.includes('pullover')) return '🧶';
-  if (name.includes('shirt') || name.includes('top')) return '👕';
+  if (name.includes('shirt') || name.includes('top') || name.includes('חולצ')) return '👕';
   // Pants
-  if (name.includes('jeans') || name.includes('denim')) return '👖';
-  if (name.includes('casual pants') || name.includes('chinos') || name.includes('khaki') || name.includes('slacks')) return '🥋';
-  if (name.includes('pants') || name.includes('trousers')) return '👖';
+  if (name.includes('jeans') || name.includes('denim') || name.includes('ג\'ינס')) return '👖';
+  if (name.includes('casual pants') || name.includes('chinos') || name.includes('khaki') || name.includes('slacks') || 
+      name.includes('מכנסיים קז\'ואל')) return '🥋';
+  if (name.includes('pants') || name.includes('trousers') || name.includes('מכנסי')) return '👖';
   if (name.includes('dress')) return '👗';
-  if (name.includes('shorts')) return '🩳';
-  if (name.includes('jacket') || name.includes('coat')) return '🧥';
-  if (name.includes('shoe') || name.includes('sneaker') || name.includes('walking')) return '👟';
-  if (name.includes('boot')) return '🥾';
-  if (name.includes('sandal') || name.includes('flip-flop')) return '🩴';
-  if (name.includes('hat') || name.includes('cap')) return '🧢';
-  if (name.includes('socks')) return '🧦';
-  if (name.includes('pajama')) return '🛏️';
-  if (name.includes('swimsuit') || name.includes('bikini') || name.includes('trunks')) return '🩱';
-  if (name.includes('tie')) return '👔';
-  if (name.includes('scarf')) return '🧣';
-  if (name.includes('gloves')) return '🧤';
-  if (name.includes('suit') || name.includes('formal')) return '🤵';
+  if (name.includes('shorts') || name.includes('קצרים')) return '🩳';
+  if (name.includes('jacket') || name.includes('coat') || name.includes('ג\'קט') || name.includes('מעיל')) return '🧥';
+  if (name.includes('shoe') || name.includes('sneaker') || name.includes('walking') || name.includes('נעל')) return '👟';
+  if (name.includes('boot') || name.includes('מגפ')) return '🥾';
+  if (name.includes('sandal') || name.includes('flip-flop') || name.includes('כפכפ')) return '🩴';
+  if (name.includes('hat') || name.includes('cap') || name.includes('כובע')) return '🧢';
+  if (name.includes('socks') || name.includes('גרב')) return '🧦';
+  if (name.includes('pajama') || name.includes('פיג\'מ')) return '🛏️';
+  if (name.includes('swimsuit') || name.includes('bikini') || name.includes('trunks') || name.includes('בגד ים')) return '🩱';
+  if (name.includes('tie') || name.includes('עניב')) return '👔';
+  if (name.includes('scarf') || name.includes('צעיף')) return '🧣';
+  if (name.includes('gloves') || name.includes('כפפ')) return '🧤';
+  if (name.includes('suit') || name.includes('formal') || name.includes('רשמי')) return '🤵';
   
   // Toiletries
-  if (name.includes('toothbrush') || name.includes('toothpaste')) return '🪥';
-  if (name.includes('soap') || name.includes('body wash') || name.includes('shower')) return '🧼';
-  if (name.includes('razor') || name.includes('shave')) return '🪒';
-  if (name.includes('makeup') || name.includes('lipstick') || name.includes('cosmetic')) return '💄';
+  if (name.includes('toothbrush') || name.includes('toothpaste') || name.includes('מברשת שיניים') || name.includes('משחת שיניים')) return '🪥';
+  if (name.includes('soap') || name.includes('body wash') || name.includes('shower') || name.includes('סבון')) return '🧼';
+  if (name.includes('razor') || name.includes('shave') || name.includes('גילוח')) return '🪒';
+  if (name.includes('makeup') || name.includes('lipstick') || name.includes('cosmetic') || name.includes('איפור')) return '💄';
   if (name.includes('perfume') || name.includes('cologne')) return '💐';
-  if (name.includes('sunscreen') || name.includes('sunblock')) return '🧴';
-  if (name.includes('moisturizer') || name.includes('lotion')) return '🧴';
-  if (name.includes('towel')) return '🧻';
-  if (name.includes('feminine') || name.includes('hygiene')) return '🩹';
+  if (name.includes('sunscreen') || name.includes('sunblock') || name.includes('הגנה')) return '🧴';
+  if (name.includes('moisturizer') || name.includes('lotion') || name.includes('לחות')) return '🧴';
+  if (name.includes('towel') || name.includes('מגבת')) return '🧻';
+  if (name.includes('feminine') || name.includes('hygiene') || name.includes('היגיינה נשי')) return '🩹';
   
   // Medications
-  if (name.includes('medicine') || name.includes('medication') || name.includes('pill') || name.includes('prescription')) return '💊';
-  if (name.includes('first aid') || name.includes('bandage') || name.includes('band-aid')) return '🩹';
-  if (name.includes('pain') || name.includes('reliever')) return '💊';
+  if (name.includes('medicine') || name.includes('medication') || name.includes('pill') || name.includes('prescription') || 
+      name.includes('תרופ') || name.includes('מרשם')) return '💊';
+  if (name.includes('first aid') || name.includes('bandage') || name.includes('band-aid') || 
+      name.includes('עזרה ראשונה') || name.includes('תחבושת')) return '🩹';
+  if (name.includes('pain') || name.includes('reliever') || name.includes('כאב')) return '💊';
   
   // Electronics
-  if (name.includes('phone')) return '📱';
-  if (name.includes('laptop') || name.includes('computer')) return '💻';
-  if (name.includes('charger') || name.includes('cable') || name.includes('adapter')) return '🔌';
+  if (name.includes('phone') || name.includes('טלפון')) return '📱';
+  if (name.includes('laptop') || name.includes('computer') || name.includes('מחשב')) return '💻';
+  if (name.includes('charger') || name.includes('cable') || name.includes('adapter') || 
+      name.includes('מטען') || name.includes('מתאם')) return '🔌';
   if (name.includes('camera')) return '📷';
-  if (name.includes('headphone') || name.includes('earphone') || name.includes('airpod')) return '🎧';
+  if (name.includes('headphone') || name.includes('earphone') || name.includes('airpod') || name.includes('אוזני')) return '🎧';
   if (name.includes('tablet') || name.includes('ipad')) return '📱';
   if (name.includes('watch')) return '⌚';
-  if (name.includes('power bank') || name.includes('portable charger')) return '🔋';
+  if (name.includes('power bank') || name.includes('portable charger') || name.includes('נייד')) return '🔋';
   
   // Documents
-  if (name.includes('passport')) return '🛂';
-  if (name.includes('ticket') || name.includes('boarding')) return '🎫';
+  if (name.includes('passport') || name.includes('דרכון')) return '🛂';
+  if (name.includes('ticket') || name.includes('boarding') || name.includes('כרטיס')) return '🎫';
   if (name.includes('visa')) return '📋';
-  if (name.includes('id') || name.includes('license')) return '🪪';
-  if (name.includes('playing card') || name.includes('cards/game')) return '🃏';
-  if (name.includes('credit') || name.includes('cash') || (name.includes('card') && !name.includes('playing'))) return '💳';
-  if (name.includes('insurance')) return '📄';
-  if (name.includes('itinerary') || name.includes('reservation') || name.includes('hotel')) return '📝';
+  if (name.includes('id') || name.includes('license') || name.includes('תעודת זהות')) return '🪪';
+  if (name.includes('playing card') || name.includes('cards/game') || name.includes('קלפ')) return '🃏';
+  if (name.includes('credit') || name.includes('cash') || (name.includes('card') && !name.includes('playing')) || 
+      name.includes('אשראי') || name.includes('מזומן')) return '💳';
+  if (name.includes('insurance') || name.includes('ביטוח')) return '📄';
+  if (name.includes('itinerary') || name.includes('reservation') || name.includes('hotel') || name.includes('הזמנ')) return '📝';
   
   // Accessories & Others
-  if (name.includes('sunglasses') || name.includes('glasses')) return '🕶️';
-  if (name.includes('bag') || name.includes('backpack') || name.includes('luggage')) return '🎒';
+  if (name.includes('sunglasses') || name.includes('glasses') || name.includes('משקפי שמש')) return '🕶️';
+  if (name.includes('bag') || name.includes('backpack') || name.includes('luggage') || name.includes('תיק') || name.includes('תרמיל')) return '🎒';
   if (name.includes('umbrella')) return '☂️';
-  if (name.includes('water bottle') || name.includes('bottle')) return '🥤';
-  if (name.includes('book')) return '📚';
+  if (name.includes('water bottle') || name.includes('bottle') || name.includes('בקבוק')) return '🥤';
+  if (name.includes('book') || name.includes('ספר')) return '📚';
   if (name.includes('pen') || name.includes('pencil')) return '✏️';
   if (name.includes('notebook') || name.includes('journal')) return '📓';
   if (name.includes('key')) return '🔑';
   if (name.includes('wallet') || name.includes('purse')) return '👛';
-  if (name.includes('snack') || name.includes('food')) return '🍿';
-  if (name.includes('tissue')) return '🤧';
-  if (name.includes('hair tie')) return '💇';
+  if (name.includes('snack') || name.includes('food') || name.includes('חטיפ')) return '🍿';
+  if (name.includes('tissue') || name.includes('ממחט')) return '🤧';
+  if (name.includes('hair tie') || name.includes('גומי')) return '💇';
   
   // Category fallbacks
   if (category === 'Clothing') return '👕';

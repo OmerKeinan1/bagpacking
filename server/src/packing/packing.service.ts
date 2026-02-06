@@ -35,6 +35,7 @@ export class PackingService {
       durationDays,
       dto.activities || [],
       dto.customNotes || '',
+      dto.locale || 'en',
     );
 
     // Build response from AI items

@@ -120,8 +120,9 @@ export class VertexAiService {
     durationDays: number,
     activities: string[],
     customNotes: string,
+    locale: string = 'en',
   ): Promise<AIEnhancedList> {
-    const fallbackList = () => this.generateFallbackList(gender, age, packingStyle, durationDays, activities);
+    const fallbackList = () => this.generateFallbackList(gender, age, packingStyle, durationDays, activities, locale);
 
     // If AI not configured, return a fallback list
     if (!this.model) {
@@ -148,7 +149,13 @@ export class VertexAiService {
     
     // Format traveler profile for better AI context
     const genderLabel = gender === 'male' ? 'man' : gender === 'female' ? 'woman' : 'person';
-    const packingStyleLabel = packingStyle === 'light' ? 'light packer (minimalist, essentials only)' : 'heavy packer (likes to be prepared for everything)';
+    const packingStyleLabels: Record<string, string> = {
+      backpack: 'traveling with a backpack only (minimal, light packing)',
+      hikingpack: 'traveling with a hiking pack (outdoor gear, practical items)',
+      suitcase: 'traveling with a suitcase (standard packing capacity)',
+      trolley: 'traveling with a trolley (generous packing space)',
+    };
+    const packingStyleLabel = packingStyleLabels[packingStyle] || 'standard traveler';
     
     // Determine season based on dates and destination
     const month = new Date(startDate).getMonth();
@@ -172,9 +179,10 @@ TRIP DETAILS:
 ${sanitizedNotes ? `- Special notes: ${sanitizedNotes}` : ''}
 
 Generate a packing list with appropriate quantities for a ${durationDays}-day trip.
-${packingStyle === 'light' ? 'Keep the list MINIMAL - only absolute essentials. Reduce quantities where possible.' : 'Be COMPREHENSIVE - include extras and nice-to-haves. Add buffer quantities.'}
+${packingStyle === 'backpack' ? 'Keep the list VERY MINIMAL - only absolute essentials that fit in a backpack. Reduce quantities where possible. No bulky items.' : packingStyle === 'trolley' ? 'Moderate packing for a rolling trolley. Include essentials and some extras, but keep it manageable.' : packingStyle === 'hikingpack' ? 'Standard comprehensive packing list. Include practical items and outdoor-friendly gear. Good capacity for a hiking pack.' : 'Be COMPREHENSIVE - include extras and nice-to-haves. Add buffer quantities. Generous packing with a full suitcase.'}
 Include ALL categories: Clothing (with proper quantities!), Toiletries, Electronics, Documents, Medications, and Accessories.
-Personalize for a ${age}-year-old ${genderLabel} who is a ${packingStyleLabel}.`;
+Personalize for a ${age}-year-old ${genderLabel} who is a ${packingStyleLabel}.
+${locale === 'he' ? 'IMPORTANT: Write ALL item names in Hebrew. Category names must remain in English (Clothing, Toiletries, Electronics, Documents, Medications, Accessories, Entertainment). Only the item names should be in Hebrew.' : ''}`;
 
     try {
       const result = await this.model.generateContent({
@@ -204,83 +212,177 @@ Personalize for a ${age}-year-old ${genderLabel} who is a ${packingStyleLabel}.`
   /**
    * Generate a basic fallback packing list when AI is not available
    */
-  private generateFallbackList(gender: string, age: number, packingStyle: string, durationDays: number, activities: string[]): AIEnhancedList {
+  private generateFallbackList(gender: string, age: number, packingStyle: string, durationDays: number, activities: string[], locale: string = 'en'): AIEnhancedList {
     const items: AIPackingItem[] = [];
     
-    // Multiplier based on packing style
-    const styleMultiplier = packingStyle === 'light' ? 0.7 : 1.3;
+    // Hebrew translations for item names
+    const hebrewNames: Record<string, string> = {
+      'Underwear': 'תחתונים',
+      'Socks': 'גרביים',
+      'T-shirts': 'חולצות טי שירט',
+      'Casual shirts': 'חולצות קז\'ואל',
+      'Going out shirts': 'חולצות יציאה',
+      'Jeans': 'ג\'ינס',
+      'Casual pants': 'מכנסיים קז\'ואל',
+      'Shorts': 'מכנסיים קצרים',
+      'Pajamas': 'פיג\'מות',
+      'Light jacket': 'ג\'קט קל',
+      'Comfortable walking shoes': 'נעלי הליכה נוחות',
+      'Bras': 'חזיות',
+      'Makeup bag': 'תיק איפור',
+      'Hair ties': 'גומיות לשיער',
+      'Feminine hygiene products': 'מוצרי היגיינה נשיים',
+      'Toothbrush & toothpaste': 'מברשת שיניים ומשחת שיניים',
+      'Shampoo & conditioner': 'שמפו ומרכך',
+      'Body wash': 'סבון גוף',
+      'Deodorant': 'דאודורנט',
+      'Sunscreen': 'קרם הגנה',
+      'Moisturizer': 'קרם לחות',
+      'Razor': 'סכין גילוח',
+      'Hairbrush': 'מברשת שיער',
+      'Phone charger': 'מטען טלפון',
+      'Power adapter': 'מתאם חשמל',
+      'Portable charger': 'מטען נייד',
+      'Headphones': 'אוזניות',
+      'Passport/ID': 'דרכון/תעודת זהות',
+      'Travel tickets': 'כרטיסי טיסה',
+      'Hotel reservations': 'הזמנות מלון',
+      'Credit cards & cash': 'כרטיסי אשראי ומזומן',
+      'Travel insurance': 'ביטוח נסיעות',
+      'Prescription medications': 'תרופות מרשם',
+      'Pain relievers': 'משככי כאבים',
+      'First aid kit': 'ערכת עזרה ראשונה',
+      'Sunglasses': 'משקפי שמש',
+      'Day bag/backpack': 'תיק יום/תרמיל',
+      'Reusable water bottle': 'בקבוק מים רב פעמי',
+      'Ski jacket': 'ג\'קט סקי',
+      'Ski pants': 'מכנסי סקי',
+      'Ski gloves': 'כפפות סקי',
+      'Spare gloves': 'כפפות חילוף',
+      'Thermal base layers': 'שכבות תרמיות',
+      'Ski socks': 'גרבי סקי',
+      'Fleece/Mid layer': 'פליס/שכבת ביניים',
+      'Warm hat/Beanie': 'כובע חם',
+      'Neck gaiter/Scarf': 'צעיף צוואר',
+      'Ski goggles': 'משקפי סקי',
+      'Helmet': 'קסדה',
+      'Hand/Toe warmers': 'מחממי ידיים/אצבעות',
+      'Ski pass holder': 'מחזיק כרטיס סקי',
+      'Balaclava/Face mask': 'מסיכת פנים',
+      'Ski insurance policy': 'פוליסת ביטוח סקי',
+      'Lip balm with SPF': 'שפתון עם SPF',
+      'High SPF sunscreen': 'קרם הגנה SPF גבוה',
+      'Muscle relief cream': 'משחה לשרירים',
+      'Knee bandages/supports': 'תחבושות/תמיכות ברך',
+      'Cold medicine': 'תרופה להצטננות',
+      'Casual evening clothes': 'בגדי ערב קז\'ואל',
+      'Indoor slippers': 'נעלי בית',
+      'Warm indoor shoes': 'נעלי בית חמות',
+      'Swimsuit': 'בגד ים',
+      'Beach towel': 'מגבת חוף',
+      'Flip-flops': 'כפכפים',
+      'Beach cover-up': 'כיסוי לחוף',
+      'Waterproof phone case': 'כיסוי עמיד למים לטלפון',
+      'Hiking boots': 'נעלי הליכה',
+      'Athletic socks': 'גרבי ספורט',
+      'Quick-dry shirts': 'חולצות מתייבשות במהירות',
+      'Rain jacket': 'מעיל גשם',
+      'Hiking poles': 'מקלות הליכה',
+      'Formal outfit': 'בגד רשמי',
+      'Dress shoes': 'נעלי אירוע',
+      'Tie/Accessories': 'עניבה/אביזרים',
+      'Laptop': 'מחשב נייד',
+      'Business cards': 'כרטיסי ביקור',
+      'Books/E-reader': 'ספרים/קורא אלקטרוני',
+      'Playing cards/Games': 'קלפים/משחקים',
+      'Snacks': 'חטיפים',
+      'Tissues': 'ממחטות'
+    };
+    
+    // Helper to get item name in the correct locale
+    const itemName = (en: string) => locale === 'he' ? (hebrewNames[en] || en) : en;
+    
+    // Multiplier based on luggage type (backpack → trolley → hikingpack → suitcase)
+    const styleMultipliers: Record<string, number> = {
+      backpack: 0.6,    // minimal - backpack only
+      trolley: 0.8,     // moderate - rolling trolley
+      hikingpack: 1.0,  // standard - hiking pack
+      suitcase: 1.3,    // generous - full suitcase
+    };
+    const styleMultiplier = styleMultipliers[packingStyle] || 1.0;
     
     // Calculate quantities based on duration and packing style
     const underwearQty = Math.round(Math.min(durationDays + 1, 14) * styleMultiplier);
     const socksQty = Math.round(Math.min(durationDays + 1, 14) * styleMultiplier);
     const topsQty = Math.round(Math.max(3, Math.min(Math.ceil(durationDays * 0.7), 12)) * styleMultiplier);
-    const pajamasQty = packingStyle === 'light' ? (durationDays <= 7 ? 1 : 2) : (durationDays <= 7 ? 2 : 3);
+    const isCompact = packingStyle === 'backpack' || packingStyle === 'trolley';
+    const pajamasQty = isCompact ? (durationDays <= 7 ? 1 : 2) : (durationDays <= 7 ? 2 : 3);
     
     // Calculate bottoms - split between jeans and casual pants
     const totalBottoms = Math.round(Math.max(2, Math.min(Math.ceil(durationDays / 2.5), 6)) * styleMultiplier);
     const jeansQty = Math.ceil(totalBottoms / 2);
     const casualPantsQty = Math.max(1, totalBottoms - jeansQty);
-    const shortsQty = packingStyle === 'light' ? 1 : Math.max(1, Math.ceil(totalBottoms / 3));
+    const shortsQty = isCompact ? 1 : Math.max(1, Math.ceil(totalBottoms / 3));
 
     // Clothing - Tops
-    items.push({ name: 'Underwear', category: 'Clothing', essential: true, quantity: underwearQty });
-    items.push({ name: 'Socks', category: 'Clothing', essential: true, quantity: socksQty });
-    items.push({ name: 'T-shirts', category: 'Clothing', essential: true, quantity: Math.ceil(topsQty * 0.5) });
-    items.push({ name: 'Casual shirts', category: 'Clothing', essential: true, quantity: Math.ceil(topsQty * 0.3) });
-    items.push({ name: 'Going out shirts', category: 'Clothing', essential: false, quantity: Math.max(1, Math.ceil(topsQty * 0.2)) });
+    items.push({ name: itemName('Underwear'), category: 'Clothing', essential: true, quantity: underwearQty });
+    items.push({ name: itemName('Socks'), category: 'Clothing', essential: true, quantity: socksQty });
+    items.push({ name: itemName('T-shirts'), category: 'Clothing', essential: true, quantity: Math.ceil(topsQty * 0.5) });
+    items.push({ name: itemName('Casual shirts'), category: 'Clothing', essential: true, quantity: Math.ceil(topsQty * 0.3) });
+    items.push({ name: itemName('Going out shirts'), category: 'Clothing', essential: false, quantity: Math.max(1, Math.ceil(topsQty * 0.2)) });
     
     // Clothing - Bottoms (split into specific types)
-    items.push({ name: 'Jeans', category: 'Clothing', essential: true, quantity: jeansQty });
+    items.push({ name: itemName('Jeans'), category: 'Clothing', essential: true, quantity: jeansQty });
     if (casualPantsQty > 0) {
-      items.push({ name: 'Casual pants', category: 'Clothing', essential: true, quantity: casualPantsQty });
+      items.push({ name: itemName('Casual pants'), category: 'Clothing', essential: true, quantity: casualPantsQty });
     }
-    items.push({ name: 'Shorts', category: 'Clothing', essential: false, quantity: shortsQty });
+    items.push({ name: itemName('Shorts'), category: 'Clothing', essential: false, quantity: shortsQty });
     
     // Clothing - Other
-    items.push({ name: 'Pajamas', category: 'Clothing', essential: true, quantity: pajamasQty });
-    items.push({ name: 'Light jacket', category: 'Clothing', essential: true, quantity: 1 });
-    items.push({ name: 'Comfortable walking shoes', category: 'Clothing', essential: true, quantity: 1 });
+    items.push({ name: itemName('Pajamas'), category: 'Clothing', essential: true, quantity: pajamasQty });
+    items.push({ name: itemName('Light jacket'), category: 'Clothing', essential: true, quantity: 1 });
+    items.push({ name: itemName('Comfortable walking shoes'), category: 'Clothing', essential: true, quantity: 1 });
 
     // Gender-specific
     if (gender === 'female') {
-      items.push({ name: 'Bras', category: 'Clothing', essential: true, quantity: Math.ceil(durationDays / 2) });
-      items.push({ name: 'Makeup bag', category: 'Toiletries', essential: false, quantity: 1 });
-      items.push({ name: 'Hair ties', category: 'Accessories', essential: false, quantity: 1 });
-      items.push({ name: 'Feminine hygiene products', category: 'Toiletries', essential: true, quantity: 1 });
+      items.push({ name: itemName('Bras'), category: 'Clothing', essential: true, quantity: Math.ceil(durationDays / 2) });
+      items.push({ name: itemName('Makeup bag'), category: 'Toiletries', essential: false, quantity: 1 });
+      items.push({ name: itemName('Hair ties'), category: 'Accessories', essential: false, quantity: 1 });
+      items.push({ name: itemName('Feminine hygiene products'), category: 'Toiletries', essential: true, quantity: 1 });
     }
 
     // Toiletries
-    items.push({ name: 'Toothbrush & toothpaste', category: 'Toiletries', essential: true, quantity: 1 });
-    items.push({ name: 'Shampoo & conditioner', category: 'Toiletries', essential: true, quantity: 1 });
-    items.push({ name: 'Body wash', category: 'Toiletries', essential: true, quantity: 1 });
-    items.push({ name: 'Deodorant', category: 'Toiletries', essential: true, quantity: 1 });
-    items.push({ name: 'Sunscreen', category: 'Toiletries', essential: true, quantity: 1 });
-    items.push({ name: 'Moisturizer', category: 'Toiletries', essential: false, quantity: 1 });
-    items.push({ name: 'Razor', category: 'Toiletries', essential: false, quantity: 1 });
-    items.push({ name: 'Hairbrush', category: 'Toiletries', essential: true, quantity: 1 });
+    items.push({ name: itemName('Toothbrush & toothpaste'), category: 'Toiletries', essential: true, quantity: 1 });
+    items.push({ name: itemName('Shampoo & conditioner'), category: 'Toiletries', essential: true, quantity: 1 });
+    items.push({ name: itemName('Body wash'), category: 'Toiletries', essential: true, quantity: 1 });
+    items.push({ name: itemName('Deodorant'), category: 'Toiletries', essential: true, quantity: 1 });
+    items.push({ name: itemName('Sunscreen'), category: 'Toiletries', essential: true, quantity: 1 });
+    items.push({ name: itemName('Moisturizer'), category: 'Toiletries', essential: false, quantity: 1 });
+    items.push({ name: itemName('Razor'), category: 'Toiletries', essential: false, quantity: 1 });
+    items.push({ name: itemName('Hairbrush'), category: 'Toiletries', essential: true, quantity: 1 });
 
     // Electronics
-    items.push({ name: 'Phone charger', category: 'Electronics', essential: true, quantity: 1 });
-    items.push({ name: 'Power adapter', category: 'Electronics', essential: true, quantity: 1 });
-    items.push({ name: 'Portable charger', category: 'Electronics', essential: true, quantity: 1 });
-    items.push({ name: 'Headphones', category: 'Electronics', essential: false, quantity: 1 });
+    items.push({ name: itemName('Phone charger'), category: 'Electronics', essential: true, quantity: 1 });
+    items.push({ name: itemName('Power adapter'), category: 'Electronics', essential: true, quantity: 1 });
+    items.push({ name: itemName('Portable charger'), category: 'Electronics', essential: true, quantity: 1 });
+    items.push({ name: itemName('Headphones'), category: 'Electronics', essential: false, quantity: 1 });
 
     // Documents
-    items.push({ name: 'Passport/ID', category: 'Documents', essential: true, quantity: 1 });
-    items.push({ name: 'Travel tickets', category: 'Documents', essential: true, quantity: 1 });
-    items.push({ name: 'Hotel reservations', category: 'Documents', essential: true, quantity: 1 });
-    items.push({ name: 'Credit cards & cash', category: 'Documents', essential: true, quantity: 1 });
-    items.push({ name: 'Travel insurance', category: 'Documents', essential: true, quantity: 1 });
+    items.push({ name: itemName('Passport/ID'), category: 'Documents', essential: true, quantity: 1 });
+    items.push({ name: itemName('Travel tickets'), category: 'Documents', essential: true, quantity: 1 });
+    items.push({ name: itemName('Hotel reservations'), category: 'Documents', essential: true, quantity: 1 });
+    items.push({ name: itemName('Credit cards & cash'), category: 'Documents', essential: true, quantity: 1 });
+    items.push({ name: itemName('Travel insurance'), category: 'Documents', essential: true, quantity: 1 });
 
     // Medications
-    items.push({ name: 'Prescription medications', category: 'Medications', essential: true, quantity: 1 });
-    items.push({ name: 'Pain relievers', category: 'Medications', essential: true, quantity: 1 });
-    items.push({ name: 'First aid kit', category: 'Medications', essential: false, quantity: 1 });
+    items.push({ name: itemName('Prescription medications'), category: 'Medications', essential: true, quantity: 1 });
+    items.push({ name: itemName('Pain relievers'), category: 'Medications', essential: true, quantity: 1 });
+    items.push({ name: itemName('First aid kit'), category: 'Medications', essential: false, quantity: 1 });
 
     // Accessories
-    items.push({ name: 'Sunglasses', category: 'Accessories', essential: true, quantity: 1 });
-    items.push({ name: 'Day bag/backpack', category: 'Accessories', essential: true, quantity: 1 });
-    items.push({ name: 'Reusable water bottle', category: 'Accessories', essential: true, quantity: 1 });
+    items.push({ name: itemName('Sunglasses'), category: 'Accessories', essential: true, quantity: 1 });
+    items.push({ name: itemName('Day bag/backpack'), category: 'Accessories', essential: true, quantity: 1 });
+    items.push({ name: itemName('Reusable water bottle'), category: 'Accessories', essential: true, quantity: 1 });
 
     // Activity-specific
     const activitiesLower = activities.map(a => a.toLowerCase());
@@ -288,67 +390,67 @@ Personalize for a ${age}-year-old ${genderLabel} who is a ${packingStyleLabel}.`
     // Ski/Snowboard/Winter Sports
     if (activitiesLower.some(a => a.includes('ski') || a.includes('snowboard') || a.includes('snow') || a.includes('winter sport'))) {
       // Ski Clothing
-      items.push({ name: 'Ski jacket', category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: 'Ski pants', category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: 'Ski gloves', category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: 'Spare gloves', category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: 'Thermal base layers', category: 'Clothing', essential: true, quantity: 3 });
-      items.push({ name: 'Ski socks', category: 'Clothing', essential: true, quantity: durationDays });
-      items.push({ name: 'Fleece/Mid layer', category: 'Clothing', essential: true, quantity: 2 });
-      items.push({ name: 'Warm hat/Beanie', category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: 'Neck gaiter/Scarf', category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: 'Ski goggles', category: 'Accessories', essential: true, quantity: 1 });
-      items.push({ name: 'Helmet', category: 'Accessories', essential: true, quantity: 1 });
+      items.push({ name: itemName('Ski jacket'), category: 'Clothing', essential: true, quantity: 1 });
+      items.push({ name: itemName('Ski pants'), category: 'Clothing', essential: true, quantity: 1 });
+      items.push({ name: itemName('Ski gloves'), category: 'Clothing', essential: true, quantity: 1 });
+      items.push({ name: itemName('Spare gloves'), category: 'Clothing', essential: true, quantity: 1 });
+      items.push({ name: itemName('Thermal base layers'), category: 'Clothing', essential: true, quantity: 3 });
+      items.push({ name: itemName('Ski socks'), category: 'Clothing', essential: true, quantity: durationDays });
+      items.push({ name: itemName('Fleece/Mid layer'), category: 'Clothing', essential: true, quantity: 2 });
+      items.push({ name: itemName('Warm hat/Beanie'), category: 'Clothing', essential: true, quantity: 1 });
+      items.push({ name: itemName('Neck gaiter/Scarf'), category: 'Clothing', essential: true, quantity: 1 });
+      items.push({ name: itemName('Ski goggles'), category: 'Accessories', essential: true, quantity: 1 });
+      items.push({ name: itemName('Helmet'), category: 'Accessories', essential: true, quantity: 1 });
       // Ski Accessories
-      items.push({ name: 'Hand/Toe warmers', category: 'Accessories', essential: false, quantity: 5 });
-      items.push({ name: 'Ski pass holder', category: 'Accessories', essential: false, quantity: 1 });
-      items.push({ name: 'Balaclava/Face mask', category: 'Clothing', essential: false, quantity: 1 });
+      items.push({ name: itemName('Hand/Toe warmers'), category: 'Accessories', essential: false, quantity: 5 });
+      items.push({ name: itemName('Ski pass holder'), category: 'Accessories', essential: false, quantity: 1 });
+      items.push({ name: itemName('Balaclava/Face mask'), category: 'Clothing', essential: false, quantity: 1 });
       // Ski-specific documents
-      items.push({ name: 'Ski insurance policy', category: 'Documents', essential: true, quantity: 1 });
+      items.push({ name: itemName('Ski insurance policy'), category: 'Documents', essential: true, quantity: 1 });
       // Ski medications/care
-      items.push({ name: 'Lip balm with SPF', category: 'Toiletries', essential: true, quantity: 1 });
-      items.push({ name: 'High SPF sunscreen', category: 'Toiletries', essential: true, quantity: 1 });
-      items.push({ name: 'Muscle relief cream', category: 'Medications', essential: true, quantity: 1 });
-      items.push({ name: 'Knee bandages/supports', category: 'Medications', essential: false, quantity: 1 });
-      items.push({ name: 'Cold medicine', category: 'Medications', essential: false, quantity: 1 });
+      items.push({ name: itemName('Lip balm with SPF'), category: 'Toiletries', essential: true, quantity: 1 });
+      items.push({ name: itemName('High SPF sunscreen'), category: 'Toiletries', essential: true, quantity: 1 });
+      items.push({ name: itemName('Muscle relief cream'), category: 'Medications', essential: true, quantity: 1 });
+      items.push({ name: itemName('Knee bandages/supports'), category: 'Medications', essential: false, quantity: 1 });
+      items.push({ name: itemName('Cold medicine'), category: 'Medications', essential: false, quantity: 1 });
       // Evening wear for après-ski
-      items.push({ name: 'Casual evening clothes', category: 'Clothing', essential: true, quantity: 3 });
-      items.push({ name: 'Indoor slippers', category: 'Clothing', essential: false, quantity: 1 });
-      items.push({ name: 'Warm indoor shoes', category: 'Clothing', essential: true, quantity: 1 });
+      items.push({ name: itemName('Casual evening clothes'), category: 'Clothing', essential: true, quantity: 3 });
+      items.push({ name: itemName('Indoor slippers'), category: 'Clothing', essential: false, quantity: 1 });
+      items.push({ name: itemName('Warm indoor shoes'), category: 'Clothing', essential: true, quantity: 1 });
     }
     
     // Beach/Swimming
     if (activitiesLower.some(a => a.includes('beach') || a.includes('swim') || a.includes('pool'))) {
-      items.push({ name: 'Swimsuit', category: 'Clothing', essential: true, quantity: 2 });
-      items.push({ name: 'Beach towel', category: 'Accessories', essential: true, quantity: 1 });
-      items.push({ name: 'Flip-flops', category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: 'Beach cover-up', category: 'Clothing', essential: false, quantity: 1 });
-      items.push({ name: 'Waterproof phone case', category: 'Accessories', essential: false, quantity: 1 });
+      items.push({ name: itemName('Swimsuit'), category: 'Clothing', essential: true, quantity: 2 });
+      items.push({ name: itemName('Beach towel'), category: 'Accessories', essential: true, quantity: 1 });
+      items.push({ name: itemName('Flip-flops'), category: 'Clothing', essential: true, quantity: 1 });
+      items.push({ name: itemName('Beach cover-up'), category: 'Clothing', essential: false, quantity: 1 });
+      items.push({ name: itemName('Waterproof phone case'), category: 'Accessories', essential: false, quantity: 1 });
     }
     
     // Hiking/Outdoor
     if (activitiesLower.some(a => a.includes('hik') || a.includes('outdoor') || a.includes('trek'))) {
-      items.push({ name: 'Hiking boots', category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: 'Athletic socks', category: 'Clothing', essential: true, quantity: 3 });
-      items.push({ name: 'Quick-dry shirts', category: 'Clothing', essential: true, quantity: 3 });
-      items.push({ name: 'Rain jacket', category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: 'Hiking poles', category: 'Accessories', essential: false, quantity: 1 });
+      items.push({ name: itemName('Hiking boots'), category: 'Clothing', essential: true, quantity: 1 });
+      items.push({ name: itemName('Athletic socks'), category: 'Clothing', essential: true, quantity: 3 });
+      items.push({ name: itemName('Quick-dry shirts'), category: 'Clothing', essential: true, quantity: 3 });
+      items.push({ name: itemName('Rain jacket'), category: 'Clothing', essential: true, quantity: 1 });
+      items.push({ name: itemName('Hiking poles'), category: 'Accessories', essential: false, quantity: 1 });
     }
     
     // Business/Formal
     if (activitiesLower.some(a => a.includes('business') || a.includes('formal') || a.includes('meeting'))) {
-      items.push({ name: 'Formal outfit', category: 'Clothing', essential: true, quantity: 2 });
-      items.push({ name: 'Dress shoes', category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: 'Tie/Accessories', category: 'Accessories', essential: false, quantity: 2 });
-      items.push({ name: 'Laptop', category: 'Electronics', essential: true, quantity: 1 });
-      items.push({ name: 'Business cards', category: 'Documents', essential: false, quantity: 1 });
+      items.push({ name: itemName('Formal outfit'), category: 'Clothing', essential: true, quantity: 2 });
+      items.push({ name: itemName('Dress shoes'), category: 'Clothing', essential: true, quantity: 1 });
+      items.push({ name: itemName('Tie/Accessories'), category: 'Accessories', essential: false, quantity: 2 });
+      items.push({ name: itemName('Laptop'), category: 'Electronics', essential: true, quantity: 1 });
+      items.push({ name: itemName('Business cards'), category: 'Documents', essential: false, quantity: 1 });
     }
 
     // Entertainment (common for all trips)
-    items.push({ name: 'Books/E-reader', category: 'Entertainment', essential: false, quantity: 1 });
-    items.push({ name: 'Playing cards/Games', category: 'Entertainment', essential: false, quantity: 1 });
-    items.push({ name: 'Snacks', category: 'Accessories', essential: false, quantity: 1 });
-    items.push({ name: 'Tissues', category: 'Toiletries', essential: true, quantity: 1 });
+    items.push({ name: itemName('Books/E-reader'), category: 'Entertainment', essential: false, quantity: 1 });
+    items.push({ name: itemName('Playing cards/Games'), category: 'Entertainment', essential: false, quantity: 1 });
+    items.push({ name: itemName('Snacks'), category: 'Accessories', essential: false, quantity: 1 });
+    items.push({ name: itemName('Tissues'), category: 'Toiletries', essential: true, quantity: 1 });
 
     return { items };
   }

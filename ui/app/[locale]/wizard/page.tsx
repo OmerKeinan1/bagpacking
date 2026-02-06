@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from '@/i18n/routing';
 import { AlertCircle } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 
 // Unified travel app color palette
 const COLORS = {
@@ -39,6 +39,7 @@ export interface TripData {
 
 export default function WizardPage() {
   const t = useTranslations('wizard');
+  const locale = useLocale();
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [tripData, setTripData] = useState<TripData>({
@@ -83,7 +84,7 @@ export default function WizardPage() {
       const response = await fetch(`${apiUrl}/api/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, locale }),
       });
 
       if (!response.ok) throw new Error('Failed to generate list');

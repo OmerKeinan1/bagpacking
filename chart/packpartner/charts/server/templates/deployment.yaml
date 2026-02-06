@@ -38,11 +38,16 @@ spec:
           envFrom:
             - secretRef:
                 name: {{ include "server.fullname" . }}-env
-          {{- range $key, $value := .Values.env }}
           env:
+          {{- range $key, $value := .Values.env }}
             - name: {{ $key }}
               value: {{ $value | quote }}
           {{- end }}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "server.fullname" . }}-env
+                  key: DATABASE_URL
           livenessProbe:
             httpGet:
               path: /api/health/liveness

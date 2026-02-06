@@ -3,6 +3,7 @@
 import { useRouter } from '@/i18n/routing';
 import { Zap, ClipboardCheck, Sun } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import LanguageToggle from '@/components/LanguageToggle';
 
 // Unified travel app color palette
 const COLORS = {
@@ -54,6 +55,11 @@ export default function Home() {
           <p className="text-lg text-gray-600 mb-10">
             {t('description')}
           </p>
+
+          {/* Language Toggle Slider */}
+          <div className="mb-6">
+            <LanguageToggle variant="slider" />
+          </div>
 
           {/* CTA Button - Vibrant with hover effect */}
           <button

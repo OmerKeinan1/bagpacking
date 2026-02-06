@@ -22,15 +22,19 @@
     "genderOptions": {
       "male": "זכר",
       "female": "נקבה",
-      "intersex": "אחר"
+      "other": "אחר"
     },
     "ageLabel": "גיל",
-    "packingStyleLabel": "סגנון אריזה",
+    "packingStyleLabel": "סוג מזוודה",
     "packingStyleOptions": {
-      "light": "ארוז קל",
-      "lightDesc": "אני אורז/ת רק את המינימום",
-      "heavy": "ארוז כבד",
-      "heavyDesc": "אני אוהב/ת להיות מוכן/ה"
+      "backpack": "תרמיל גב",
+      "backpackDesc": "טסים עם תרמיל, נוסעים קל",
+      "trolley": "טרולי",
+      "trolleyDesc": "טרולי מתגלגל לנסיעה נוחה",
+      "hikingpack": "תרמיל טיולים",
+      "hikingpackDesc": "מוכנים לשבילים והרפתקאות",
+      "suitcase": "מזוודה",
+      "suitcaseDesc": "נסיעה קלאסית עם מזוודה"
     },
     "continueButton": "המשך",
     "completeProfile": "השלם את הפרופיל",
@@ -42,7 +46,7 @@
     "placeholder": "לדוגמה: פריז, טוקיו, ניו יורק...",
     "selectedDestinations": "יעדים שנבחרו ({count})",
     "noMatches": "לא נמצאו התאמות. לחץ Enter להוספת \"{value}\"",
-    "continueButton": "המשך →",
+    "continueButton": "← המשך",
     "backButton": "חזור"
   },
   "activityChips": {

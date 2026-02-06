@@ -22,15 +22,19 @@
     "genderOptions": {
       "male": "Male",
       "female": "Female",
-      "intersex": "Intersex"
+      "other": "Other"
     },
     "ageLabel": "Age",
-    "packingStyleLabel": "Packing style",
+    "packingStyleLabel": "Luggage type",
     "packingStyleOptions": {
-      "light": "Light Packer",
-      "lightDesc": "I pack only essentials",
-      "heavy": "Heavy Packer",
-      "heavyDesc": "I like to be prepared"
+      "backpack": "Backpack",
+      "backpackDesc": "Flying with a backpack, traveling light",
+      "trolley": "Trolley",
+      "trolleyDesc": "Rolling trolley for easy transport",
+      "hikingpack": "Hiking Pack",
+      "hikingpackDesc": "Ready for trails and adventure",
+      "suitcase": "Suitcase",
+      "suitcaseDesc": "Classic travel with a suitcase"
     },
     "continueButton": "Continue",
     "completeProfile": "Complete your profile",

@@ -2,12 +2,12 @@
 
 global:
   environment: production
-  imageRegistry: gcr.io/packpartner-prod
+  imageRegistry: gcr.io/project-8568f816-0751-40ec-a95
 
 server:
   replicaCount: 2
   image:
-    repository: gcr.io/packpartner-prod/packpartner-server
+    repository: gcr.io/project-8568f816-0751-40ec-a95/packpartner-server
   
   resources:
     requests:
@@ -19,7 +19,7 @@ server:
 
   env:
     NODE_ENV: production
-    VERTEX_AI_PROJECT: packpartner-prod
+    VERTEX_AI_PROJECT: project-8568f816-0751-40ec-a95
     VERTEX_AI_LOCATION: europe-west1
     CORS_ORIGINS: "https://pack-pals.com,https://www.pack-pals.com"
     RATE_LIMIT_TTL: "60"
@@ -27,7 +27,7 @@ server:
 
   cloudSql:
     enabled: true
-    connectionName: "project-8568f816-0751-40ec-a95:europe-west1:packpartner-db-prod"
+    connectionName: "project-8568f816-0751-40ec-a95:us-central1:packpartner-db"
   
   workloadIdentity:
     enabled: true
@@ -46,7 +46,7 @@ server:
 ui:
   replicaCount: 2
   image:
-    repository: gcr.io/packpartner-prod/packpartner-ui
+    repository: gcr.io/project-8568f816-0751-40ec-a95/packpartner-ui
   
   resources:
     requests:
@@ -62,6 +62,7 @@ ui:
 
 ingress:
   enabled: true
+  className: gce
   annotations:
     kubernetes.io/ingress.global-static-ip-name: packpartner-prod-ip
     networking.gke.io/managed-certificates: packpartner-prod-cert

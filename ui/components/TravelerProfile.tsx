@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useCallback, useEffect, memo } from 'react';
-import { User, Calendar, ArrowLeft, Feather, Package } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { User, Calendar, ArrowLeft, ArrowRight } from 'lucide-react';
+import Image from 'next/image';
+import { useTranslations, useLocale } from 'next-intl';
 
 const COLORS = {
   // Primary (60%)
@@ -33,12 +34,15 @@ const genderOptionsBase = [
 ];
 
 const packingStyleOptionsBase = [
-  { id: 'light', icon: Feather },
-  { id: 'heavy', icon: Package },
+  { id: 'backpack', image: '/icons/backpack.png' },
+  { id: 'trolley', image: '/icons/trolley.png' },
+  { id: 'hikingpack', image: '/icons/hikingpack.png' },
+  { id: 'suitcase', image: '/icons/suitcase.png' },
 ];
 
 function TravelerProfile({ onComplete, onBack, selectedGender = '', selectedAge = 25, selectedPackingStyle = '' }: TravelerProfileProps) {
   const t = useTranslations('travelerProfile');
+  const locale = useLocale();
   const [gender, setGender] = useState(selectedGender);
   const [age, setAge] = useState(selectedAge);
   const [packingStyle, setPackingStyle] = useState(selectedPackingStyle);
@@ -129,7 +133,7 @@ function TravelerProfile({ onComplete, onBack, selectedGender = '', selectedAge 
             {age}
           </span>
         </label>
-        <div className="relative">
+        <div className="relative" dir="ltr">
           <input
             type="range"
             min="1"
@@ -151,45 +155,42 @@ function TravelerProfile({ onComplete, onBack, selectedGender = '', selectedAge 
       {/* Packing Style Selection */}
       <div className="mb-6">
         <label className="flex items-center gap-2 text-sm font-semibold text-gray-900 mb-3">
-          <Package className="w-4 h-4" style={{color: COLORS.primaryBlue}} />
           {t('packingStyleLabel')}
         </label>
-        <div className="grid grid-cols-2 gap-3">
-          {packingStyleOptions.map((option) => {
-            const Icon = option.icon;
-            return (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {packingStyleOptions.map((option) => (
               <button
                 key={option.id}
                 onClick={() => setPackingStyle(option.id)}
-                className={`p-4 rounded-xl border-2 transition-all text-start ${
+                className={`p-3 rounded-xl border-2 transition-all text-center ${
                   packingStyle === option.id
-                    ? 'border-transparent shadow-lg'
-                    : 'border-gray-200 hover:border-gray-300'
+                    ? 'border-blue-500 shadow-lg bg-blue-50'
+                    : 'border-gray-200 hover:border-gray-300 bg-white'
                 }`}
-                style={{
-                  background: packingStyle === option.id 
-                    ? COLORS.primaryBlue
-                    : 'white'
-                }}
               >
-                <div className="flex items-center gap-3">
-                  <Icon className={`w-6 h-6 ${packingStyle === option.id ? 'text-white' : 'text-gray-600'}`} />
+                <div className="flex flex-col items-center gap-2">
+                  <Image
+                    src={option.image}
+                    alt={option.label}
+                    width={48}
+                    height={48}
+                    className="object-contain"
+                  />
                   <div>
                     <div className={`text-sm font-semibold ${
-                      packingStyle === option.id ? 'text-white' : 'text-gray-900'
+                      packingStyle === option.id ? 'text-blue-700' : 'text-gray-900'
                     }`}>
                       {option.label}
                     </div>
                     <div className={`text-xs ${
-                      packingStyle === option.id ? 'text-white text-opacity-90' : 'text-gray-500'
+                      packingStyle === option.id ? 'text-blue-500' : 'text-gray-500'
                     }`}>
                       {option.description}
                     </div>
                   </div>
                 </div>
               </button>
-            );
-          })}
+          ))}
         </div>
       </div>
 
@@ -209,9 +210,11 @@ function TravelerProfile({ onComplete, onBack, selectedGender = '', selectedAge 
       {/* Back Button */}
       <button
         onClick={onBack}
-        className="w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+        className={`w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 ${
+          locale === 'he' ? 'flex-row-reverse' : ''
+        }`}
       >
-        <ArrowLeft className="w-4 h-4" />
+        {locale === 'he' ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
         {t('backButton')}
       </button>
     </div>
