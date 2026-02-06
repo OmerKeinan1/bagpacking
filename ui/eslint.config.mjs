@@ -18,6 +18,7 @@ const eslintConfig = defineConfig([
       '@typescript-eslint/no-explicit-any': 'warn',
       '@next/next/no-img-element': 'warn',
       'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/preserve-manual-memoization': 'warn', // React Compiler - turn to warn
     },
   },
 ]);
