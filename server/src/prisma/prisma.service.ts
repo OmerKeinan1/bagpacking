@@ -17,14 +17,29 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   }
 
   async onModuleInit() {
-    try {
-      await this.$connect();
-      this.logger.log('Prisma connected to database');
-    } catch (error) {
-      this.logger.error(
-        'Failed to connect to database - server will start in degraded mode',
-        error instanceof Error ? error.message : error,
-      );
+    // Retry connection with backoff to handle Cloud SQL Proxy startup delay
+    const maxRetries = 5;
+    const retryDelayMs = 2000;
+    
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        await this.$connect();
+        this.logger.log(`Prisma connected to database (attempt ${attempt}/${maxRetries})`);
+        return; // Success, exit
+      } catch (error) {
+        if (attempt < maxRetries) {
+          this.logger.warn(
+            `Database connection attempt ${attempt}/${maxRetries} failed, retrying in ${retryDelayMs}ms...`,
+            error instanceof Error ? error.message : error,
+          );
+          await new Promise(resolve => setTimeout(resolve, retryDelayMs));
+        } else {
+          this.logger.error(
+            'Failed to connect to database after all retries - server will start in degraded mode',
+            error instanceof Error ? error.message : error,
+          );
+        }
+      }
     }
   }
 
