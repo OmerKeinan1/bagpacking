@@ -81,7 +81,7 @@ jobs:
           platforms: linux/amd64
           push: true
           build-args: |
-            NEXT_PUBLIC_API_URL=http://packpartner-server:3001
+            NEXT_PUBLIC_API_URL=https://pack-pals.com
             NEXT_PUBLIC_GA_MEASUREMENT_ID=G-1CDW6R0RN2
           tags: |
             ${{ env.REGISTRY }}/packpartner-ui:${{ steps.tags.outputs.ui_tag }}
