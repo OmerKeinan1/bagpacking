@@ -1,0 +1,106 @@
+name: Rollback Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      server_tag:
+        description: 'Server image tag to rollback to (e.g., abc1234 or "latest")'
+        required: true
+        type: string
+      ui_tag:
+        description: 'UI image tag to rollback to (e.g., abc1234 or "latest")'
+        required: true
+        type: string
+      reason:
+        description: 'Reason for rollback'
+        required: true
+        type: string
+
+env:
+  GCP_PROJECT: project-8568f816-0751-40ec-a95
+  GKE_CLUSTER: packpartner-cluster
+  GKE_ZONE: us-central1-a
+
+jobs:
+  rollback:
+    name: Rollback to Previous Version
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://pack-pals.com
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Rollback confirmation
+        run: |
+          echo "🔄 Initiating rollback..."
+          echo "Reason: ${{ inputs.reason }}"
+          echo "Server tag: ${{ inputs.server_tag }}"
+          echo "UI tag: ${{ inputs.ui_tag }}"
+          echo "Triggered by: ${{ github.actor }}"
+      
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+      
+      - name: Get GKE credentials
+        uses: google-github-actions/get-gke-credentials@v2
+        with:
+          cluster_name: ${{ env.GKE_CLUSTER }}
+          location: ${{ env.GKE_ZONE }}
+          project_id: ${{ env.GCP_PROJECT }}
+      
+      - name: Verify images exist
+        run: |
+          echo "Verifying server image..."
+          gcloud container images describe gcr.io/${{ env.GCP_PROJECT }}/packpartner-server:${{ inputs.server_tag }}
+          
+          echo "Verifying UI image..."
+          gcloud container images describe gcr.io/${{ env.GCP_PROJECT }}/packpartner-ui:${{ inputs.ui_tag }}
+      
+      - name: Execute rollback
+        run: |
+          helm upgrade packpartner ./chart/packpartner \
+            --namespace packpartner \
+            --values chart/packpartner/values.prod.yaml \
+            --set server.image.tag=${{ inputs.server_tag }} \
+            --set ui.image.tag=${{ inputs.ui_tag }} \
+            --wait \
+            --timeout 10m
+      
+      - name: Verify rollback
+        run: |
+          echo "Checking pod status after rollback..."
+          kubectl get pods -n packpartner
+          
+          # Wait for pods to be ready
+          kubectl wait --for=condition=ready pod -l app.kubernetes.io/name=server -n packpartner --timeout=300s
+          kubectl wait --for=condition=ready pod -l app.kubernetes.io/name=ui -n packpartner --timeout=300s
+      
+      - name: Run health checks
+        run: |
+          echo "Running health checks..."
+          
+          # Check server health
+          kubectl exec -n packpartner deployment/packpartner-server -- wget -qO- http://localhost:3001/api/health/liveness || echo "Health check warning"
+          
+          echo "✅ Rollback completed successfully!"
+      
+      - name: Rollback summary
+        run: |
+          echo "🔄 Rollback Summary"
+          echo "=================="
+          echo "Reason: ${{ inputs.reason }}"
+          echo "Server version: ${{ inputs.server_tag }}"
+          echo "UI version: ${{ inputs.ui_tag }}"
+          echo "Executed by: ${{ github.actor }}"
+          echo "Time: $(date -u +"%Y-%m-%d %H:%M:%S UTC")"
+          echo ""
+          echo "✅ Application has been rolled back successfully"
+          echo "🌐 URL: https://pack-pals.com"

@@ -1,0 +1,164 @@
+{
+  "metadata": {
+    "title": "Pack Pals - רשימות אריזה חכמות",
+    "description": "לעולם אל תשכחו מה לארוז. קבלו רשימות אריזה מותאמות אישית לכל טיול.",
+    "appTitle": "Pack Pals"
+  },
+  "home": {
+    "title": "Pack Pals",
+    "subtitle": "לאן אנחנו טסים היום?",
+    "description": "בואו ניצור את רשימת האריזה המושלמת לטיול שלכם",
+    "cta": "התחל לארוז",
+    "features": {
+      "smartLists": "רשימות חכמות",
+      "easyChecklist": "רשימת משימות קלה",
+      "weatherReady": "מוכנים למזג האוויר"
+    }
+  },
+  "travelerProfile": {
+    "heading": "ספרו לנו על עצמכם",
+    "subheading": "זה עוזר לנו להתאים אישית את רשימת האריזה שלכם",
+    "genderLabel": "אני מזדהה/ת כ",
+    "genderOptions": {
+      "male": "זכר",
+      "female": "נקבה",
+      "intersex": "אחר"
+    },
+    "ageLabel": "גיל",
+    "packingStyleLabel": "סגנון אריזה",
+    "packingStyleOptions": {
+      "light": "ארוז קל",
+      "lightDesc": "אני אורז/ת רק את המינימום",
+      "heavy": "ארוז כבד",
+      "heavyDesc": "אני אוהב/ת להיות מוכן/ה"
+    },
+    "continueButton": "המשך",
+    "completeProfile": "השלם את הפרופיל",
+    "backButton": "חזור"
+  },
+  "destinationPicker": {
+    "heading": "לאן אנחנו טסים היום?",
+    "subheading": "הקלד שם עיר או מדינה",
+    "placeholder": "לדוגמה: פריז, טוקיו, ניו יורק...",
+    "selectedDestinations": "יעדים שנבחרו ({count})",
+    "noMatches": "לא נמצאו התאמות. לחץ Enter להוספת \"{value}\"",
+    "continueButton": "המשך →",
+    "backButton": "חזור"
+  },
+  "activityChips": {
+    "heading": "אילו פעילויות אתם מתכננים?",
+    "subheading": "בחרו את כל המתאימים להמלצות מותאמות אישית",
+    "activities": {
+      "skiing": "סקי וסנובורד",
+      "beach": "חוף וספורט ימי",
+      "hiking": "טיולים רגליים וטרקים",
+      "business": "פגישות עסקיות",
+      "sightseeing": "סיור בעיר",
+      "dining": "אוכל משובח",
+      "shopping": "קניות",
+      "nightlife": "חיי לילה ומסיבות",
+      "adventure": "ספורט אתגרי",
+      "wellness": "בריאות וספא",
+      "camping": "קמפינג וטבע",
+      "fitness": "כושר ואימון"
+    },
+    "optionalLabel": "משהו נוסף שכדאי שנדע? (אופציונלי)",
+    "optionalPlaceholder": "למשל: השתתפות בחתונה, צורך בלבוש רשמי, נסיעה עם ילדים...",
+    "optionalHelper": "להמשך",
+    "continueButton": "המשך לתאריכים",
+    "skipButton": "אפשר לדלג על שלב זה",
+    "backButton": "חזור"
+  },
+  "dateRangePicker": {
+    "heading": "מתי הטיול שלכם?",
+    "subheading": "בחרו את תאריכי הנסיעה שלכם",
+    "departureLabel": "יציאה",
+    "returnLabel": "חזרה",
+    "selectDate": "בחר תאריך",
+    "months": {
+      "january": "ינואר",
+      "february": "פברואר",
+      "march": "מרץ",
+      "april": "אפריל",
+      "may": "מאי",
+      "june": "יוני",
+      "july": "יולי",
+      "august": "אוגוסט",
+      "september": "ספטמבר",
+      "october": "אוקטובר",
+      "november": "נובמבר",
+      "december": "דצמבר"
+    },
+    "weekDays": {
+      "su": "א'",
+      "mo": "ב'",
+      "tu": "ג'",
+      "we": "ד'",
+      "th": "ה'",
+      "fr": "ו'",
+      "sa": "ש'"
+    },
+    "generateButton": "צור רשימת אריזה",
+    "selectDatesButton": "בחר תאריכים",
+    "backButton": "חזור"
+  },
+  "packingList": {
+    "categories": {
+      "clothing": "ביגוד",
+      "accessories": "אביזרים",
+      "toiletries": "מוצרי טואלט",
+      "electronics": "אלקטרוניקה",
+      "documents": "מסמכים",
+      "medications": "תרופות",
+      "entertainment": "בידור"
+    },
+    "completion": {
+      "title": "🎉 הכל ארוז ומוכן!",
+      "subtitle": "יהיה לכם טיול נפלא!"
+    },
+    "progress": "{checked} / {total}"
+  },
+  "progressBar": {
+    "steps": {
+      "profile": "פרופיל",
+      "destination": "יעד",
+      "activities": "פעילויות",
+      "when": "מתי"
+    }
+  },
+  "loading": {
+    "heading": "יוצר את רשימת האריזה שלכם",
+    "messages": {
+      "weather": "בודק את תחזית מזג האוויר...",
+      "packing": "אורז את החפצים החיוניים...",
+      "adding": "מוסיף פריטים חובה לנסיעה...",
+      "organizing": "מארגן את המזוודה...",
+      "ready": "כמעט מוכנים להמראה..."
+    }
+  },
+  "errorBoundary": {
+    "heading": "משהו השתבש",
+    "message": "נתקלנו בשגיאה בלתי צפויה. אנא נסו לרענן את הדף.",
+    "goHomeButton": "חזור לדף הבית",
+    "refreshButton": "רענן דף"
+  },
+  "wizard": {
+    "errorMessage": "נכשל ביצירת רשימת אריזה. אנא נסו שוב.",
+    "tryAgainButton": "נסה שוב"
+  },
+  "listPage": {
+    "activity": "פעילות",
+    "activities": "פעילויות",
+    "day": "יום",
+    "days": "ימים",
+    "planAnotherTrip": "תכנן טיול נוסף",
+    "printOrSave": "הדפס או שמור רשימה"
+  },
+  "footer": {
+    "copyright": "© {year} Pack Pals. כל הזכויות שמורות.",
+    "privacyPolicy": "מדיניות פרטיות",
+    "termsOfService": "תנאי שימוש",
+    "contactMe": "צור קשר",
+    "linkedin": "לינקדאין"
+  }
+}

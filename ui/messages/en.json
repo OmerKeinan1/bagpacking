@@ -1,0 +1,164 @@
+{
+  "metadata": {
+    "title": "Pack Pals - Smart Packing Lists",
+    "description": "Never forget what to pack again. Get personalized packing lists for any trip.",
+    "appTitle": "Pack Pals"
+  },
+  "home": {
+    "title": "Pack Pals",
+    "subtitle": "Where are we flying to today?",
+    "description": "Let's create the perfect packing list for your trip",
+    "cta": "Start Packing",
+    "features": {
+      "smartLists": "Smart Lists",
+      "easyChecklist": "Easy Checklist",
+      "weatherReady": "Weather Ready"
+    }
+  },
+  "travelerProfile": {
+    "heading": "Tell us about yourself",
+    "subheading": "This helps us personalize your packing list",
+    "genderLabel": "I identify as",
+    "genderOptions": {
+      "male": "Male",
+      "female": "Female",
+      "intersex": "Intersex"
+    },
+    "ageLabel": "Age",
+    "packingStyleLabel": "Packing style",
+    "packingStyleOptions": {
+      "light": "Light Packer",
+      "lightDesc": "I pack only essentials",
+      "heavy": "Heavy Packer",
+      "heavyDesc": "I like to be prepared"
+    },
+    "continueButton": "Continue",
+    "completeProfile": "Complete your profile",
+    "backButton": "Back"
+  },
+  "destinationPicker": {
+    "heading": "Where are we flying to today?",
+    "subheading": "Type a city or country name",
+    "placeholder": "e.g., Paris, Tokyo, New York...",
+    "selectedDestinations": "Selected Destinations ({count})",
+    "noMatches": "No matches found. Press Enter to add \"{value}\"",
+    "continueButton": "Continue →",
+    "backButton": "Back"
+  },
+  "activityChips": {
+    "heading": "What activities are you planning?",
+    "subheading": "Select all that apply for personalized recommendations",
+    "activities": {
+      "skiing": "Skiing & Snowboarding",
+      "beach": "Beach & Water Sports",
+      "hiking": "Hiking & Trekking",
+      "business": "Business Meetings",
+      "sightseeing": "City Sightseeing",
+      "dining": "Fine Dining",
+      "shopping": "Shopping",
+      "nightlife": "Nightlife & Parties",
+      "adventure": "Adventure Sports",
+      "wellness": "Wellness & Spa",
+      "camping": "Camping & Nature",
+      "fitness": "Fitness & Training"
+    },
+    "optionalLabel": "Anything else we should know? (optional)",
+    "optionalPlaceholder": "E.g., attending a wedding, need formal wear, traveling with kids...",
+    "optionalHelper": "to continue",
+    "continueButton": "Continue to Dates",
+    "skipButton": "You can skip this step",
+    "backButton": "Back"
+  },
+  "dateRangePicker": {
+    "heading": "When is your trip?",
+    "subheading": "Select your travel dates",
+    "departureLabel": "Departure",
+    "returnLabel": "Return",
+    "selectDate": "Select date",
+    "months": {
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
+    },
+    "weekDays": {
+      "su": "Su",
+      "mo": "Mo",
+      "tu": "Tu",
+      "we": "We",
+      "th": "Th",
+      "fr": "Fr",
+      "sa": "Sa"
+    },
+    "generateButton": "Generate Packing List",
+    "selectDatesButton": "Select dates",
+    "backButton": "Back"
+  },
+  "packingList": {
+    "categories": {
+      "clothing": "Clothing",
+      "accessories": "Accessories",
+      "toiletries": "Toiletries",
+      "electronics": "Electronics",
+      "documents": "Documents",
+      "medications": "Medications",
+      "entertainment": "Entertainment"
+    },
+    "completion": {
+      "title": "🎉 All packed & ready!",
+      "subtitle": "Have an amazing trip!"
+    },
+    "progress": "{checked} / {total}"
+  },
+  "progressBar": {
+    "steps": {
+      "profile": "Profile",
+      "destination": "Destination",
+      "activities": "Activities",
+      "when": "When"
+    }
+  },
+  "loading": {
+    "heading": "Creating your packing list",
+    "messages": {
+      "weather": "Checking the weather forecast...",
+      "packing": "Packing your essentials...",
+      "adding": "Adding travel must-haves...",
+      "organizing": "Organizing your suitcase...",
+      "ready": "Almost ready for takeoff..."
+    }
+  },
+  "errorBoundary": {
+    "heading": "Something went wrong",
+    "message": "We encountered an unexpected error. Please try refreshing the page.",
+    "goHomeButton": "Go Home",
+    "refreshButton": "Refresh Page"
+  },
+  "wizard": {
+    "errorMessage": "Failed to generate packing list. Please try again.",
+    "tryAgainButton": "Try Again"
+  },
+  "listPage": {
+    "activity": "activity",
+    "activities": "activities",
+    "day": "day",
+    "days": "days",
+    "planAnotherTrip": "Plan Another Trip",
+    "printOrSave": "Print or Save List"
+  },
+  "footer": {
+    "copyright": "© {year} Pack Pals. All rights reserved.",
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service",
+    "contactMe": "Contact Me",
+    "linkedin": "LinkedIn"
+  }
+}

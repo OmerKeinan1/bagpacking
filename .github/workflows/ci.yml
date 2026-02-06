@@ -1,10 +1,10 @@
-name: CI
+name: CI (Legacy)
+
+# DEPRECATED: This workflow is replaced by pull-request.yml and deploy-production.yml
+# Keeping for reference until new workflows are fully tested
 
 on:
-  pull_request:
-    branches: [main, develop]
-  push:
-    branches: [main, develop]
+  workflow_dispatch:  # Manual only
 
 env:
   NODE_VERSION: '20'

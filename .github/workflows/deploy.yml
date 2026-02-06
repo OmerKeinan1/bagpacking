@@ -1,7 +1,7 @@
-name: Deploy
+name: Deploy (Legacy)
 
-# Temporarily disabled until GKE clusters and GitHub secrets are configured
-# See DEPLOYMENT.md for setup instructions
+# DEPRECATED: This workflow is replaced by deploy-production.yml
+# Keeping for reference only
 
 on:
   workflow_dispatch:  # Manual trigger only
