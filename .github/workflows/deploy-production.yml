@@ -15,6 +15,10 @@ concurrency:
   group: production-deployment
   cancel-in-progress: false  # Don't cancel prod deployments
 
+permissions:
+  contents: read
+  id-token: write  # Required for Workload Identity Federation
+
 env:
   GCP_PROJECT: project-8568f816-0751-40ec-a95
   GKE_CLUSTER: packpartner-cluster
