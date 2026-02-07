@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useCallback, useEffect, memo } from 'react';
 import { format, addMonths, setMonth as setDateMonth, setYear as setDateYear, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isSameDay, isBefore, isWithinInterval, getMonth, getYear } from 'date-fns';
-import { ChevronLeft, ChevronRight, Calendar, ArrowLeft, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 
 // Unified travel app color palette
@@ -291,11 +291,8 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
       {/* Back Button */}
       <button
         onClick={onBack}
-        className={`w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 mt-3 ${
-          isRTL ? 'flex-row-reverse' : ''
-        }`}
+        className="w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 mt-3"
       >
-        {isRTL ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
         {t('backButton')}
       </button>
     </div>

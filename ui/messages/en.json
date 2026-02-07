@@ -46,7 +46,7 @@
     "placeholder": "e.g., Paris, Tokyo, New York...",
     "selectedDestinations": "Selected Destinations ({count})",
     "noMatches": "No matches found. Press Enter to add \"{value}\"",
-    "continueButton": "Continue →",
+    "continueButton": "Continue",
     "backButton": "Back"
   },
   "activityChips": {
@@ -120,7 +120,10 @@
       "title": "🎉 All packed & ready!",
       "subtitle": "Have an amazing trip!"
     },
-    "progress": "{checked} / {total}"
+    "progress": "{checked} / {total}",
+    "addItem": "Add item",
+    "addItemPlaceholder": "Item name...",
+    "removeItem": "Remove"
   },
   "progressBar": {
     "steps": {

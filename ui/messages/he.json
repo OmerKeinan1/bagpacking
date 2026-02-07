@@ -46,7 +46,7 @@
     "placeholder": "לדוגמה: פריז, טוקיו, ניו יורק...",
     "selectedDestinations": "יעדים שנבחרו ({count})",
     "noMatches": "לא נמצאו התאמות. לחץ Enter להוספת \"{value}\"",
-    "continueButton": "← המשך",
+    "continueButton": "המשך",
     "backButton": "חזור"
   },
   "activityChips": {
@@ -120,7 +120,10 @@
       "title": "🎉 הכל ארוז ומוכן!",
       "subtitle": "יהיה לכם טיול נפלא!"
     },
-    "progress": "{checked} / {total}"
+    "progress": "{checked} / {total}",
+    "addItem": "הוסף פריט",
+    "addItemPlaceholder": "שם הפריט...",
+    "removeItem": "הסר"
   },
   "progressBar": {
     "steps": {

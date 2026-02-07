@@ -27,9 +27,48 @@ env:
   NODE_VERSION: '20'
 
 jobs:
+  export-openapi-spec:
+    name: Export OpenAPI Spec
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: server/package-lock.json
+      
+      - name: Install dependencies
+        working-directory: server
+        run: npm ci
+      
+      - name: Generate Prisma client
+        working-directory: server
+        run: npx prisma generate
+      
+      - name: Build server
+        working-directory: server
+        run: npm run build
+      
+      - name: Export OpenAPI spec
+        working-directory: server
+        run: npm run openapi:export
+      
+      - name: Upload OpenAPI spec
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi-spec
+          path: server/openapi.json
+          retention-days: 1
+
   build-and-push:
     name: Build & Push Docker Images
     runs-on: ubuntu-latest
+    needs: export-openapi-spec
     outputs:
       server_tag: ${{ steps.tags.outputs.server_tag }}
       ui_tag: ${{ steps.tags.outputs.ui_tag }}
@@ -38,6 +77,27 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+      
+      - name: Download OpenAPI spec
+        uses: actions/download-artifact@v4
+        with:
+          name: openapi-spec
+          path: server/
+      
+      - name: Setup Node.js (for UI codegen)
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: ui/package-lock.json
+      
+      - name: Install UI dependencies
+        working-directory: ui
+        run: npm ci
+      
+      - name: Generate API client
+        working-directory: ui
+        run: npm run generate:api
       
       - name: Set image tags
         id: tags

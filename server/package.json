@@ -23,7 +23,8 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:push": "prisma db push",
     "db:seed": "ts-node prisma/seed.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "openapi:export": "ts-node scripts/export-openapi.ts"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"
@@ -34,6 +35,7 @@
     "@nestjs/config": "^4.0.3",
     "@nestjs/core": "^11.0.1",
     "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/swagger": "^11.2.6",
     "@nestjs/throttler": "^6.5.0",
     "@prisma/client": "^5.22.0",
     "class-transformer": "^0.5.1",

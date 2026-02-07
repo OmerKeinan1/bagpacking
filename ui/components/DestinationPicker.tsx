@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useCallback, memo, useRef, useEffect } from 'react';
-import { MapPin, X, ArrowLeft, ArrowRight } from 'lucide-react';
+import { MapPin, X } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 
 // Unified travel app color palette
@@ -392,11 +392,8 @@ function DestinationPicker({ onSelect, onBack, selected }: DestinationPickerProp
       {/* Back Button */}
       <button
         onClick={onBack}
-        className={`w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 ${
-          locale === 'he' ? 'flex-row-reverse' : ''
-        }`}
+        className="w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
       >
-        {locale === 'he' ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
         {t('backButton')}
       </button>
     </div>

@@ -3,7 +3,7 @@
 **Production URL:** https://pack-pals.com (HTTP live, HTTPS provisioning)  
 **Repository:** https://github.com/OmerKeinan1/bagpacking  
 **GCP Project:** project-8568f816-0751-40ec-a95  
-**Last Updated:** February 5, 2026
+**Last Updated:** February 7, 2026
 
 ---
 
@@ -29,11 +29,13 @@ Pack Pals is a mobile-first AI-powered packing list generator. Users describe th
 - **Styling:** Tailwind CSS
 - **Icons:** Lucide React + custom PNG icons
 - **Date Handling:** date-fns
+- **API Client:** Type-safe generated client from OpenAPI spec (@hey-api/openapi-ts)
 - **Mobile:** Capacitor (for native iOS/Android apps)
 - **Deployment:** Docker, NGINX serving static export
 
 ### Backend
 - **Framework:** NestJS 11
+- **API Documentation:** OpenAPI 3.0 with Swagger UI (@nestjs/swagger)
 - **Database:** PostgreSQL 16 (Cloud SQL)
 - **ORM:** Prisma 5.22.0
 - **AI:** Google Vertex AI (Gemini 2.0 Flash)
@@ -100,6 +102,8 @@ bagpacking/
 │   ├── src/
 │   │   ├── ai/               # Vertex AI integration
 │   │   ├── packing/          # Core packing logic
+│   │   │   ├── dto/         # Data Transfer Objects with OpenAPI decorators
+│   │   │   └── packing.controller.ts  # API endpoints with Swagger docs
 │   │   ├── prisma/           # Database client
 │   │   ├── config/           # Environment validation
 │   │   ├── health/           # Health check endpoints
@@ -107,11 +111,13 @@ bagpacking/
 │   ├── prisma/
 │   │   ├── schema.prisma     # Database schema
 │   │   └── seed.ts          # Seed data (universal items + templates)
+│   ├── scripts/
+│   │   └── export-openapi.ts # OpenAPI spec export script
 │   └── Dockerfile
 ├── ui/                       # Next.js frontend
 │   ├── app/
 │   │   ├── page.tsx         # Landing page
-│   │   ├── wizard/page.tsx  # Multi-step wizard
+│   │   ├── wizard/page.tsx  # Multi-step wizard (uses typed API client)
 │   │   └── list/page.tsx    # Packing list display
 │   ├── components/
 │   │   ├── TravelerProfile.tsx    # Gender/age/packing style
@@ -122,6 +128,11 @@ bagpacking/
 │   │   ├── ProgressBar.tsx        # Animated hiker trail
 │   │   ├── LoadingAnimation.tsx   # Globe animation
 │   │   └── ErrorBoundary.tsx      # React error boundary
+│   ├── lib/
+│   │   └── api/
+│   │       ├── client.ts    # API client configuration
+│   │       └── generated/   # Auto-generated from OpenAPI spec (gitignored)
+│   ├── openapi-ts.config.ts # API client generator config
 │   └── Dockerfile
 ├── chart/packpartner/        # Helm charts
 │   ├── values.dev.yaml       # Dev environment config
@@ -138,6 +149,118 @@ bagpacking/
     ├── ci.yml               # Test & lint workflow
     └── deploy.yml           # Deployment workflow (manual)
 ```
+
+---
+
+## OpenAPI & Type Safety
+
+### Architecture
+
+The application uses OpenAPI 3.0 as a contract between frontend and backend, ensuring type safety and preventing API drift.
+
+```
+┌─────────────────────────────────────────┐
+│  Backend (NestJS)                       │
+│  ┌─────────────────────────────────┐   │
+│  │ DTOs with @ApiProperty          │   │
+│  │ + class-validator decorators    │   │
+│  └───────────┬─────────────────────┘   │
+│              │                          │
+│              ▼                          │
+│  ┌─────────────────────────────────┐   │
+│  │ @nestjs/swagger                 │   │
+│  │ Auto-generates OpenAPI spec     │   │
+│  └───────────┬─────────────────────┘   │
+│              │                          │
+│              ▼                          │
+│  ┌─────────────────────────────────┐   │
+│  │ openapi.json                    │   │
+│  │ Single source of truth          │   │
+│  └───────────┬─────────────────────┘   │
+└──────────────┼──────────────────────────┘
+               │
+               │ CI/CD Pipeline
+               │
+               ▼
+┌─────────────────────────────────────────┐
+│  Frontend (Next.js)                     │
+│  ┌─────────────────────────────────┐   │
+│  │ @hey-api/openapi-ts             │   │
+│  │ Generates TypeScript client     │   │
+│  └───────────┬─────────────────────┘   │
+│              │                          │
+│              ▼                          │
+│  ┌─────────────────────────────────┐   │
+│  │ lib/api/generated/              │   │
+│  │ - types.gen.ts                  │   │
+│  │ - sdk.gen.ts                    │   │
+│  │ - client.gen.ts                 │   │
+│  └───────────┬─────────────────────┘   │
+│              │                          │
+│              ▼                          │
+│  ┌─────────────────────────────────┐   │
+│  │ Type-safe API calls             │   │
+│  │ (no raw fetch)                  │   │
+│  └─────────────────────────────────┘   │
+└─────────────────────────────────────────┘
+```
+
+### Benefits
+
+✅ **Type Safety:** Compile-time errors instead of runtime failures
+✅ **Single Source of Truth:** Types defined once in backend DTOs
+✅ **No Type Drift:** Frontend and backend guaranteed to match
+✅ **Auto-completion:** Full IDE support with IntelliSense
+✅ **API Documentation:** Swagger UI for interactive API exploration
+✅ **Better DX:** Catch mismatches at build time
+✅ **Validation:** Request/response validation at both ends
+
+### Development Workflow
+
+**When adding a new API endpoint:**
+
+1. **Backend:** Create DTO with decorators
+   ```typescript
+   export class MyDto {
+     @ApiProperty({ description: 'Field description' })
+     @IsString()
+     myField: string;
+   }
+   ```
+
+2. **Backend:** Add endpoint to controller
+   ```typescript
+   @ApiOperation({ summary: 'My endpoint' })
+   @ApiResponse({ status: 200, type: MyResponseDto })
+   @Post('my-endpoint')
+   async myEndpoint(@Body() dto: MyDto) { }
+   ```
+
+3. **Export spec:** `cd server && npm run openapi:export`
+
+4. **Generate client:** `cd ui && npm run generate:api`
+
+5. **Frontend:** Use typed client
+   ```typescript
+   import { myControllerMyEndpoint } from '@/lib/api/generated/sdk.gen';
+   const response = await myControllerMyEndpoint({ client: apiClient, body: data });
+   ```
+
+**CI/CD handles this automatically:**
+- Server build → export OpenAPI spec
+- UI: download spec → generate client → build
+
+### Files
+
+**Backend:**
+- `server/src/packing/dto/*.dto.ts` - DTOs with OpenAPI decorators
+- `server/scripts/export-openapi.ts` - Spec export script
+- `server/openapi.json` - Generated spec (gitignored)
+
+**Frontend:**
+- `ui/openapi-ts.config.ts` - Generator configuration
+- `ui/lib/api/client.ts` - API client setup
+- `ui/lib/api/generated/` - Auto-generated client (gitignored)
 
 ---
 
@@ -176,21 +299,56 @@ bagpacking/
 
 | Method | Path                      | Description                    |
 |--------|---------------------------|--------------------------------|
+| GET    | `/api/docs`               | Swagger UI (API documentation) |
 | GET    | `/api/health/liveness`    | Liveness check (200 OK)        |
 | GET    | `/api/health/readiness`   | Readiness check (DB + AI)      |
 | GET    | `/api/templates`          | List trip type templates       |
 | POST   | `/api/generate`           | Generate packing list          |
 
+**OpenAPI Specification:**
+- Interactive docs: http://localhost:3001/api/docs (dev) / https://pack-pals.com/api/docs (prod)
+- JSON spec: Auto-generated from DTOs using @nestjs/swagger
+- Type-safe client: Auto-generated for frontend using @hey-api/openapi-ts
+
 **Generate List Payload:**
 ```json
 {
-  "destination": "Paris, France",
-  "activities": ["Sightseeing", "Fine Dining"],
-  "departureDate": "2026-03-15",
-  "returnDate": "2026-03-22",
   "gender": "male",
   "age": 32,
-  "packingStyle": "light"
+  "packingStyle": "backpack",
+  "destination": ["Paris, France"],
+  "startDate": "2026-03-15",
+  "endDate": "2026-03-22",
+  "activities": ["sightseeing", "dining"],
+  "customNotes": "Need items for cold weather",
+  "locale": "en"
+}
+```
+
+**Response:**
+```json
+{
+  "preFlightTasks": [
+    {
+      "id": "task_1",
+      "name": "Check passport validity",
+      "description": "Ensure your passport is valid for at least 6 months"
+    }
+  ],
+  "packingItems": [
+    {
+      "category": "Clothing",
+      "items": [
+        {
+          "id": "item_1",
+          "name": "T-shirts",
+          "category": "Clothing",
+          "essential": true,
+          "quantity": 5
+        }
+      ]
+    }
+  ]
 }
 ```
 
@@ -361,18 +519,21 @@ NEXT_PUBLIC_API_URL=http://packpartner-server:3001
 ## Security Measures
 
 ### Backend
-1. **Input Validation:** class-validator on all DTOs
+1. **Input Validation:** class-validator on all DTOs with strict rules
 2. **Rate Limiting:** 50 requests per 60 seconds per IP
 3. **CORS:** Restricted to pack-pals.com and localhost
 4. **Headers:** Helmet with HSTS, CSP, noSniff
 5. **Body Size Limits:** 1MB max for JSON/URL-encoded
 6. **AI Prompt Protection:** Input sanitization, strict system instructions
 7. **Global Exception Filter:** Structured error responses, no stack trace leakage
+8. **OpenAPI Validation:** Request/response validation at API layer
 
 ### Frontend
-1. **Error Boundary:** React error boundary prevents app crashes
-2. **Client-side Validation:** Form validation before API calls
-3. **CSP:** Content Security Policy via meta tags
+1. **Type-Safe API Calls:** Generated TypeScript client from OpenAPI spec (no raw fetch)
+2. **Compile-Time Type Checking:** Frontend-backend type safety enforced at build time
+3. **Error Boundary:** React error boundary prevents app crashes
+4. **Client-side Validation:** Form validation before API calls
+5. **CSP:** Content Security Policy via meta tags
 
 ### Infrastructure
 1. **Non-root Containers:** Server runs as user `nestjs` (uid 1001)
@@ -481,34 +642,65 @@ npm run db:seed
 npm run start:dev
 ```
 
-3. **Run Frontend:**
+Backend available at: http://localhost:3001
+Swagger UI: http://localhost:3001/api/docs
+
+3. **Export OpenAPI Spec (for frontend):**
+```bash
+cd server
+npm run openapi:export
+```
+
+4. **Run Frontend:**
 ```bash
 cd ui
 npm install
+npm run generate:api  # Generate type-safe API client
 npm run dev
 ```
 
-Access at: http://localhost:3000
+Frontend available at: http://localhost:3000
+
+**Note:** The `npm run generate:api` step is crucial for frontend development. It generates TypeScript types and API client from the backend's OpenAPI spec. This runs automatically before `npm run build` via the `prebuild` script.
 
 ### Production Deployment
 
+**CI/CD Pipeline (GitHub Actions):**
+1. Backend build → Export OpenAPI spec
+2. Frontend: Download spec → Generate API client → Build
+3. Docker images built and pushed
+4. Helm deployment to GKE
+
+**Manual Deployment:**
+
 1. **Build & Push Images:**
 ```bash
+# Backend
 docker buildx build --platform linux/amd64 \
   -t gcr.io/project-8568f816-0751-40ec-a95/packpartner-server:v3 \
   --push ./server
+
+# Frontend (requires OpenAPI spec)
+cd server && npm run openapi:export
+cd ../ui && npm run generate:api
+docker buildx build --platform linux/amd64 \
+  -t gcr.io/project-8568f816-0751-40ec-a95/packpartner-ui:v3 \
+  --push ./ui
 ```
 
 2. **Deploy with Helm:**
 ```bash
 helm upgrade --install packpartner ./chart/packpartner \
-  -n packpartner -f chart/packpartner/values.prod.yaml
+  -n packpartner -f chart/packpartner/values.prod.yaml \
+  --set server.image.tag=v3 \
+  --set ui.image.tag=v3
 ```
 
 3. **Verify:**
 ```bash
 kubectl get pods -n packpartner
-curl http://pack-pals.com/api/health/liveness
+curl https://pack-pals.com/api/health/liveness
+curl https://pack-pals.com/api/docs  # Swagger UI
 ```
 
 ---
@@ -647,6 +839,7 @@ kubectl describe ingress packpartner-ingress -n packpartner
 - [x] ~~Get HTTP site live~~
 - [x] ~~Google Analytics integration~~
 - [x] ~~Set up GitHub Actions CI/CD pipeline~~
+- [x] ~~Implement OpenAPI spec with type-safe API client~~
 - [ ] Configure GitHub secrets for automated deployment
 - [ ] Wait for HTTPS certificate provisioning
 - [x] Test full user flow on production
@@ -716,6 +909,16 @@ metadata:
 ---
 
 ## Changelog
+
+### February 7, 2026 - OpenAPI Integration
+- Implemented OpenAPI 3.0 specification with @nestjs/swagger
+- Added Swagger UI at /api/docs for API exploration
+- Generated type-safe API client for frontend using @hey-api/openapi-ts
+- Replaced raw fetch calls with typed API client
+- Eliminated type duplication between frontend and backend
+- Updated CI/CD pipeline to auto-generate API client
+- Added API.md documentation
+- Benefits: Type safety, no type drift, better DX, compile-time errors
 
 ### February 5, 2026 - Production Launch
 - Deployed to GKE (packpartner-cluster)

@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from '@/i18n/routing';
-import { ArrowLeft, RotateCcw, Download } from 'lucide-react';
+import { RotateCcw, Download } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
+import type { PackingListResponse, PackingItem, PackingCategory, PreFlightTaskItem } from '@/lib/api/generated/types.gen';
 
 // Unified travel app color palette
 const COLORS = {
@@ -21,27 +22,8 @@ const COLORS = {
 };
 import PackingList from '@/components/PackingList';
 
-interface PackingItem {
-  id: string;
-  name: string;
-  category: string;
-  essential: boolean;
-  quantity?: number;
-}
-
-interface PreFlightTask {
-  id: string;
-  name: string;
-  description: string;
-}
-
-interface PackingListData {
-  preFlightTasks: PreFlightTask[];
-  packingItems: {
-    category: string;
-    items: PackingItem[];
-  }[];
-}
+// Use generated types from OpenAPI spec
+type PackingListData = PackingListResponse;
 
 interface TripData {
   destination: string[];
@@ -56,6 +38,7 @@ export default function ListPage() {
   const router = useRouter();
   const [checkedTasks, setCheckedTasks] = useState<Set<string>>(new Set());
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
+  const [packingItems, setPackingItems] = useState<PackingCategory[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
   // Load data from sessionStorage on mount
@@ -79,8 +62,71 @@ export default function ListPage() {
     setIsLoaded(true);
     if (!packingList || !tripData) {
       router.push('/wizard');
+    } else {
+      setPackingItems(packingList.packingItems);
     }
   }, [packingList, tripData, router]);
+
+  // Sync packingItems changes back to sessionStorage
+  const syncToStorage = useCallback((items: PackingCategory[]) => {
+    const storedList = sessionStorage.getItem('packingList');
+    if (storedList) {
+      const list = JSON.parse(storedList) as PackingListData;
+      list.packingItems = items;
+      sessionStorage.setItem('packingList', JSON.stringify(list));
+    }
+  }, []);
+
+  const removeItem = useCallback((itemId: string) => {
+    setPackingItems((prev) => {
+      const next = prev.map((cat) => ({
+        ...cat,
+        items: cat.items.filter((item) => item.id !== itemId),
+      })).filter((cat) => cat.items.length > 0);
+      syncToStorage(next);
+      return next;
+    });
+    // Also remove from checked if it was checked
+    setCheckedItems((prev) => {
+      const next = new Set(prev);
+      next.delete(itemId);
+      return next;
+    });
+  }, [syncToStorage]);
+
+  const addItem = useCallback((category: string, itemName: string) => {
+    const newItem: PackingItem = {
+      id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      name: itemName.trim(),
+      category,
+      essential: false,
+      quantity: 1,
+    };
+    setPackingItems((prev) => {
+      const next = prev.map((cat) =>
+        cat.category === category
+          ? { ...cat, items: [...cat.items, newItem] }
+          : cat
+      );
+      syncToStorage(next);
+      return next;
+    });
+  }, [syncToStorage]);
+
+  const updateQuantity = useCallback((itemId: string, delta: number) => {
+    setPackingItems((prev) => {
+      const next = prev.map((cat) => ({
+        ...cat,
+        items: cat.items.map((item) =>
+          item.id === itemId
+            ? { ...item, quantity: Math.max(1, (item.quantity || 1) + delta) }
+            : item
+        ),
+      }));
+      syncToStorage(next);
+      return next;
+    });
+  }, [syncToStorage]);
 
   const toggleTask = useCallback((id: string) => {
     setCheckedTasks((prev) => {
@@ -157,11 +203,14 @@ export default function ListPage() {
       <div className="max-w-4xl mx-auto px-4 py-4 sm:px-6 sm:py-6">
         <PackingList
           preFlightTasks={packingList.preFlightTasks}
-          packingItems={packingList.packingItems}
+          packingItems={packingItems}
           checkedTasks={checkedTasks}
           checkedItems={checkedItems}
           onToggleTask={toggleTask}
           onToggleItem={toggleItem}
+          onRemoveItem={removeItem}
+          onAddItem={addItem}
+          onUpdateQuantity={updateQuantity}
         />
 
         {/* Action Buttons - hidden when printing */}

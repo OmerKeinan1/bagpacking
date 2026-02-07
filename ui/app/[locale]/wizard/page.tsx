@@ -4,6 +4,9 @@ import { useState } from 'react';
 import { useRouter } from '@/i18n/routing';
 import { AlertCircle } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
+import { packingControllerGenerateList } from '@/lib/api/generated/sdk.gen';
+import { apiClient } from '@/lib/api/client';
+import type { GenerateListDto } from '@/lib/api/generated/types.gen';
 
 // Unified travel app color palette
 const COLORS = {
@@ -26,16 +29,8 @@ import ActivityChips from '@/components/ActivityChips';
 import ProgressBar from '@/components/ProgressBar';
 import LoadingAnimation from '@/components/LoadingAnimation';
 
-export interface TripData {
-  gender: string;
-  age: number;
-  packingStyle: string;
-  destination: string[];
-  startDate: string;
-  endDate: string;
-  activities: string[];
-  customNotes: string;
-}
+// Use the generated type from the OpenAPI spec
+export type TripData = GenerateListDto;
 
 export default function WizardPage() {
   const t = useTranslations('wizard');
@@ -43,14 +38,15 @@ export default function WizardPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [tripData, setTripData] = useState<TripData>({
-    gender: '',
+    gender: 'male',
     age: 25,
-    packingStyle: '',
+    packingStyle: 'backpack',
     destination: [],
     startDate: '',
     endDate: '',
     activities: [],
     customNotes: '',
+    locale: locale as 'en' | 'he',
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -82,40 +78,29 @@ export default function WizardPage() {
     setIsLoading(true);
     
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-      const response = await fetch(`${apiUrl}/api/generate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, locale }),
+      // Use the generated API client
+      const response = await packingControllerGenerateList({
+        client: apiClient,
+        body: { ...data, locale: locale as 'en' | 'he' },
       });
 
-      if (!response.ok) {
-        // Parse server error response
+      // Check if response has error
+      if (response.error) {
         let errorMessage = t('errorMessage');
         let shouldRetry = false;
         
-        try {
-          const errorData = await response.json();
-          console.error('Server error:', errorData);
-          
-          // Handle specific error types
-          if (response.status === 429) {
-            errorMessage = 'Rate limit exceeded. Please wait a moment and try again.';
-          } else if (response.status >= 500) {
-            errorMessage = `Server error (${response.status}). ${retryCount < maxRetries ? 'Retrying...' : 'Please try again later.'}`;
-            shouldRetry = retryCount < maxRetries;
-          } else if (response.status === 400) {
-            errorMessage = errorData.message || 'Invalid request. Please check your trip details.';
-          } else {
-            errorMessage = errorData.message || errorMessage;
-          }
-        } catch (parseError) {
-          console.error('Failed to parse error response:', parseError);
-          // If server error (5xx) and we haven't exhausted retries
-          if (response.status >= 500 && retryCount < maxRetries) {
-            shouldRetry = true;
-            errorMessage = `Server error (${response.status}). Retrying... (Attempt ${retryCount + 1}/${maxRetries})`;
-          }
+        // Handle specific error types based on status code
+        const status = response.error.status;
+        
+        if (status === 429) {
+          errorMessage = 'Rate limit exceeded. Please wait a moment and try again.';
+        } else if (status && status >= 500) {
+          errorMessage = `Server error (${status}). ${retryCount < maxRetries ? 'Retrying...' : 'Please try again later.'}`;
+          shouldRetry = retryCount < maxRetries;
+        } else if (status === 400) {
+          errorMessage = response.error.message || 'Invalid request. Please check your trip details.';
+        } else {
+          errorMessage = response.error.message || errorMessage;
         }
         
         // Retry for transient errors
@@ -128,7 +113,7 @@ export default function WizardPage() {
         throw new Error(errorMessage);
       }
 
-      const packingList = await response.json();
+      const packingList = response.data;
       
       // Store in sessionStorage and navigate to list page
       sessionStorage.setItem('packingList', JSON.stringify(packingList));

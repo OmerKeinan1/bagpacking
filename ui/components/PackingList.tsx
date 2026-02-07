@@ -12,9 +12,13 @@ import {
   Check,
   Pill,
   Sparkles,
+  X,
+  Plus,
+  Minus,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import type { PackingItem, PreFlightTaskItem, PackingCategory } from '@/lib/api/generated/types.gen';
 
 // Unified travel app color palette
 const COLORS = {
@@ -48,15 +52,39 @@ const getItemIcon = (itemName: string): string | null => {
   return null;
 };
 
-// Get emoji for specific item names (fallback when no custom icon)
+// Get emoji for specific item names (fallback when no custom icon or server emoji)
 const getItemEmoji = (itemName: string, category: string): string => {
-  const name = itemName.toLowerCase();
+  // Normalize text by stripping invisible Unicode characters (BiDi marks, zero-width chars)
+  const normalize = (s: string) => s.replace(/[\u200B-\u200F\u202A-\u202E\uFEFF\u00AD]/g, '').trim();
+  const name = normalize(itemName.toLowerCase());
   
-  // Clothing - Shirts (check specific types first before generic)
+  // Documents - Check specific patterns BEFORE generic ones
+  if (name.includes('credit') || name.includes('אשראי') || name.includes('מזומן') || name.includes('cash')) return '💳';
+  if (name.includes('business card') || name.includes('כרטיסי ביקור')) return '💼';
+  if (name.includes('ticket') || name.includes('boarding') || name.includes('כרטיס')) return '🎫';
+  if (name.includes('passport') || name.includes('דרכון')) return '🛂';
+  if (name.includes('visa')) return '📋';
+  if (name.includes('id') || name.includes('license') || name.includes('תעודת זהות')) return '🪪';
+  if (name.includes('playing card') || name.includes('cards/game') || name.includes('קלפ')) return '🃏';
+  if (name.includes('insurance') || name.includes('ביטוח')) return '📄';
+  if (name.includes('itinerary') || name.includes('reservation') || name.includes('hotel') || name.includes('הזמנ')) return '📝';
+  
+  // Electronics - Check specific patterns BEFORE generic ones
+  if (name.includes('portable charger') || name.includes('power bank') || name.includes('מטען נייד')) return '🔋';
+  if (name.includes('phone') || name.includes('טלפון')) return '📱';
+  if (name.includes('laptop') || name.includes('computer') || name.includes('מחשב')) return '💻';
+  if (name.includes('charger') || name.includes('cable') || name.includes('adapter') || name.includes('מטען') || name.includes('מתאם')) return '🔌';
+  if (name.includes('camera')) return '📷';
+  if (name.includes('headphone') || name.includes('earphone') || name.includes('airpod') || name.includes('אוזני')) return '🎧';
+  if (name.includes('tablet') || name.includes('ipad')) return '📱';
+  if (name.includes('watch')) return '⌚';
+  
+  // Clothing - Check specific patterns BEFORE generic ones
+  if (name.includes('evening clothes') || name.includes('בגדי ערב')) return '👔';
   if (name.includes('t-shirt') || name === 't-shirts' || name.includes('טי שירט')) return '👕';
   if (name.includes('going out') || name.includes('dress shirt') || name.includes('evening') || name.includes('formal shirt') || 
       name.includes('יציאה') || name.includes('רשמי')) return '👔';
-  if (name.includes('casual shirt') || name.includes('button') || name.includes('קז\'ואל')) return '🎽';
+  if (name.includes('casual shirt') || name.includes('button') || name.includes('קז\'ואל') && !name.includes('ערב')) return '🎽';
   if (name.includes('polo')) return '🏌️';
   if (name.includes('blouse')) return '👚';
   if (name.includes('sweater') || name.includes('hoodie') || name.includes('pullover')) return '🧶';
@@ -80,6 +108,12 @@ const getItemEmoji = (itemName: string, category: string): string => {
   if (name.includes('scarf') || name.includes('צעיף')) return '🧣';
   if (name.includes('gloves') || name.includes('כפפ')) return '🧤';
   if (name.includes('suit') || name.includes('formal') || name.includes('רשמי')) return '🤵';
+  // Ski/Winter specific
+  if (name.includes('goggles') || name.includes('משקפי סקי')) return '🥽';
+  if (name.includes('helmet') || name.includes('קסדה')) return '⛑️';
+  if (name.includes('fleece') || name.includes('פליס')) return '🧶';
+  if (name.includes('thermal') || name.includes('שכבות תרמיות') || name.includes('תרמי')) return '👕';
+  if (name.includes('balaclava') || name.includes('face mask') || name.includes('מסיכת פנים')) return '😷';
   
   // Toiletries
   if (name.includes('toothbrush') || name.includes('toothpaste') || name.includes('מברשת שיניים') || name.includes('משחת שיניים')) return '🪥';
@@ -99,29 +133,8 @@ const getItemEmoji = (itemName: string, category: string): string => {
       name.includes('עזרה ראשונה') || name.includes('תחבושת')) return '🩹';
   if (name.includes('pain') || name.includes('reliever') || name.includes('כאב')) return '💊';
   
-  // Electronics
-  if (name.includes('phone') || name.includes('טלפון')) return '📱';
-  if (name.includes('laptop') || name.includes('computer') || name.includes('מחשב')) return '💻';
-  if (name.includes('charger') || name.includes('cable') || name.includes('adapter') || 
-      name.includes('מטען') || name.includes('מתאם')) return '🔌';
-  if (name.includes('camera')) return '📷';
-  if (name.includes('headphone') || name.includes('earphone') || name.includes('airpod') || name.includes('אוזני')) return '🎧';
-  if (name.includes('tablet') || name.includes('ipad')) return '📱';
-  if (name.includes('watch')) return '⌚';
-  if (name.includes('power bank') || name.includes('portable charger') || name.includes('נייד')) return '🔋';
-  
-  // Documents
-  if (name.includes('passport') || name.includes('דרכון')) return '🛂';
-  if (name.includes('ticket') || name.includes('boarding') || name.includes('כרטיס')) return '🎫';
-  if (name.includes('visa')) return '📋';
-  if (name.includes('id') || name.includes('license') || name.includes('תעודת זהות')) return '🪪';
-  if (name.includes('playing card') || name.includes('cards/game') || name.includes('קלפ')) return '🃏';
-  if (name.includes('credit') || name.includes('cash') || (name.includes('card') && !name.includes('playing')) || 
-      name.includes('אשראי') || name.includes('מזומן')) return '💳';
-  if (name.includes('insurance') || name.includes('ביטוח')) return '📄';
-  if (name.includes('itinerary') || name.includes('reservation') || name.includes('hotel') || name.includes('הזמנ')) return '📝';
-  
   // Accessories & Others
+  if (name.includes('hiking pole') || name.includes('מקלות הליכה')) return '🥍';
   if (name.includes('sunglasses') || name.includes('glasses') || name.includes('משקפי שמש')) return '🕶️';
   if (name.includes('bag') || name.includes('backpack') || name.includes('luggage') || name.includes('תיק') || name.includes('תרמיל')) return '🎒';
   if (name.includes('umbrella')) return '☂️';
@@ -146,30 +159,17 @@ const getItemEmoji = (itemName: string, category: string): string => {
   return '📦';
 };
 
-interface PackingItem {
-  id: string;
-  name: string;
-  category: string;
-  essential: boolean;
-  quantity?: number;
-}
-
-interface PreFlightTask {
-  id: string;
-  name: string;
-  description: string;
-}
-
+// Use generated types from OpenAPI spec
 interface PackingListProps {
-  preFlightTasks: PreFlightTask[];
-  packingItems: {
-    category: string;
-    items: PackingItem[];
-  }[];
+  preFlightTasks: PreFlightTaskItem[];
+  packingItems: PackingCategory[];
   checkedTasks: Set<string>;
   checkedItems: Set<string>;
   onToggleTask: (id: string) => void;
   onToggleItem: (id: string) => void;
+  onRemoveItem: (id: string) => void;
+  onAddItem: (category: string, name: string) => void;
+  onUpdateQuantity: (id: string, delta: number) => void;
 }
 
 const getCategoryIcon = (category: string): LucideIcon => {
@@ -200,7 +200,7 @@ const PreFlightTaskItem = memo(({
   isLast, 
   onToggle 
 }: { 
-  task: PreFlightTask; 
+  task: PreFlightTaskItem; 
   isChecked: boolean; 
   isLast: boolean; 
   onToggle: (id: string) => void;
@@ -249,18 +249,24 @@ PreFlightTaskItem.displayName = 'PreFlightTaskItem';
 const PackingItemRow = memo(({ 
   item, 
   isChecked, 
-  onToggle 
+  onToggle,
+  onRemove,
+  onUpdateQuantity,
 }: { 
   item: PackingItem; 
   isChecked: boolean; 
   onToggle: (id: string) => void;
+  onRemove: (id: string) => void;
+  onUpdateQuantity: (id: string, delta: number) => void;
 }) => {
   const customIcon = getItemIcon(item.name);
-  const emoji = getItemEmoji(item.name, item.category);
+  // Use server-provided emoji first, fallback to client-side matching
+  const emoji = item.emoji || getItemEmoji(item.name, item.category);
+  const quantity = item.quantity || 1;
   
   return (
-    <label className="flex items-center gap-3 px-5 py-3.5 hover:bg-gray-50 cursor-pointer transition-colors group">
-      <div className="relative flex-shrink-0">
+    <div className="flex items-center gap-3 px-5 py-3.5 hover:bg-gray-50 transition-colors group">
+      <label className="relative flex-shrink-0 cursor-pointer">
         <input
           type="checkbox"
           checked={isChecked}
@@ -279,7 +285,7 @@ const PackingItemRow = memo(({
         >
           {isChecked && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
         </div>
-      </div>
+      </label>
       {customIcon ? (
         <div className="w-6 h-6 flex-shrink-0 relative">
           <Image
@@ -296,19 +302,114 @@ const PackingItemRow = memo(({
       <span className={`font-medium text-sm flex-1 min-w-0 ${isChecked ? 'line-through text-gray-400' : 'text-gray-900'}`}>
         {item.name}
       </span>
-      {item.quantity && item.quantity > 1 && (
-        <span
-          className={`text-sm font-medium flex-shrink-0 ml-2 ${
-            isChecked ? 'text-gray-400' : 'text-gray-500'
-          }`}
+      {/* Quantity stepper */}
+      <div className="flex items-center gap-1 flex-shrink-0">
+        <button
+          onClick={() => onUpdateQuantity(item.id, -1)}
+          disabled={quantity <= 1}
+          className="w-6 h-6 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+          aria-label="Decrease quantity"
         >
-          ×{item.quantity}
+          <Minus className="w-3 h-3" />
+        </button>
+        <span className={`text-sm font-semibold w-6 text-center ${isChecked ? 'text-gray-400' : 'text-gray-700'}`}>
+          {quantity}
         </span>
-      )}
-    </label>
+        <button
+          onClick={() => onUpdateQuantity(item.id, 1)}
+          className="w-6 h-6 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors"
+          aria-label="Increase quantity"
+        >
+          <Plus className="w-3 h-3" />
+        </button>
+      </div>
+      {/* Remove button */}
+      <button
+        onClick={() => onRemove(item.id)}
+        className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+        aria-label="Remove item"
+      >
+        <X className="w-3.5 h-3.5" />
+      </button>
+    </div>
   );
 });
 PackingItemRow.displayName = 'PackingItemRow';
+
+const AddItemRow = memo(({ 
+  category, 
+  onAddItem,
+  t,
+}: { 
+  category: string; 
+  onAddItem: (category: string, name: string) => void;
+  t: ReturnType<typeof useTranslations>;
+}) => {
+  const [isAdding, setIsAdding] = useState(false);
+  const [inputValue, setInputValue] = useState('');
+
+  const handleSubmit = () => {
+    const trimmed = inputValue.trim();
+    if (trimmed) {
+      onAddItem(category, trimmed);
+      setInputValue('');
+      // Keep input open for adding more items
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleSubmit();
+    } else if (e.key === 'Escape') {
+      setIsAdding(false);
+      setInputValue('');
+    }
+  };
+
+  if (!isAdding) {
+    return (
+      <button
+        onClick={() => setIsAdding(true)}
+        className="w-full flex items-center gap-2 px-5 py-2.5 text-sm font-medium hover:bg-gray-50 transition-colors"
+        style={{ color: COLORS.primaryBlue }}
+      >
+        <Plus className="w-4 h-4" />
+        {t('addItem')}
+      </button>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2 px-5 py-2.5">
+      <Plus className="w-4 h-4 flex-shrink-0 text-gray-400" />
+      <input
+        type="text"
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+        onKeyDown={handleKeyDown}
+        placeholder={t('addItemPlaceholder')}
+        autoFocus
+        className="flex-1 text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:border-transparent"
+      />
+      <button
+        onClick={handleSubmit}
+        disabled={!inputValue.trim()}
+        className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-white transition-colors disabled:opacity-40"
+        style={{ background: inputValue.trim() ? COLORS.primaryBlue : '#d1d5db' }}
+      >
+        <Plus className="w-4 h-4" />
+      </button>
+      <button
+        onClick={() => { setIsAdding(false); setInputValue(''); }}
+        className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors"
+      >
+        <X className="w-4 h-4" />
+      </button>
+    </div>
+  );
+});
+AddItemRow.displayName = 'AddItemRow';
 
 function PackingList({
   preFlightTasks,
@@ -317,6 +418,9 @@ function PackingList({
   checkedItems,
   onToggleTask,
   onToggleItem,
+  onRemoveItem,
+  onAddItem,
+  onUpdateQuantity,
 }: PackingListProps) {
   const t = useTranslations('packingList');
   const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
@@ -394,8 +498,17 @@ function PackingList({
                       item={item}
                       isChecked={checkedItems.has(item.id)}
                       onToggle={onToggleItem}
+                      onRemove={onRemoveItem}
+                      onUpdateQuantity={onUpdateQuantity}
                     />
                   ))}
+                  <div className="print:hidden">
+                    <AddItemRow
+                      category={category.category}
+                      onAddItem={onAddItem}
+                      t={t}
+                    />
+                  </div>
                 </div>
               </div>
             );

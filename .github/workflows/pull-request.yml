@@ -64,6 +64,17 @@ jobs:
         working-directory: server
         run: npm run build
       
+      - name: Export OpenAPI spec
+        working-directory: server
+        run: npm run openapi:export
+      
+      - name: Upload OpenAPI spec
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi-spec
+          path: server/openapi.json
+          retention-days: 1
+      
       - name: Run tests
         working-directory: server
         run: npm run test || echo "⚠️ No tests defined yet"
@@ -72,7 +83,7 @@ jobs:
   lint-and-test-ui:
     name: UI - Lint & Test
     runs-on: ubuntu-latest
-    needs: check-skip-ci
+    needs: [check-skip-ci, lint-and-test-server]
     if: needs.check-skip-ci.outputs.skip != 'true'
     
     steps:
@@ -86,9 +97,19 @@ jobs:
           cache: 'npm'
           cache-dependency-path: ui/package-lock.json
       
+      - name: Download OpenAPI spec
+        uses: actions/download-artifact@v4
+        with:
+          name: openapi-spec
+          path: server/
+      
       - name: Install dependencies
         working-directory: ui
         run: npm ci
+      
+      - name: Generate API client
+        working-directory: ui
+        run: npm run generate:api
       
       - name: Lint code
         working-directory: ui

@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { json, urlencoded } from 'express';
 import { AppModule } from './app.module';
@@ -46,10 +47,21 @@ async function bootstrap() {
   // Graceful shutdown
   app.enableShutdownHooks();
 
+  // Swagger API documentation
+  const config = new DocumentBuilder()
+    .setTitle('PackPartner API')
+    .setDescription('The PackPartner API for generating packing lists')
+    .setVersion('1.0')
+    .addTag('packing')
+    .build();
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api/docs', app, document);
+
   const port = configService.get<number>('PORT', 3001);
   await app.listen(port);
 
   console.log(`🚀 Server running on http://localhost:${port}`);
   console.log(`📊 Health check: http://localhost:${port}/api/health/readiness`);
+  console.log(`📚 API documentation: http://localhost:${port}/api/docs`);
 }
 void bootstrap();

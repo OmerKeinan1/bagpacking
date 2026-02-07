@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run generate:api",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "generate:api": "openapi-ts",
     "cap:init": "npx cap init PackPartner com.packpartner.app --web-dir out",
     "cap:add:ios": "npx cap add ios",
     "cap:add:android": "npx cap add android",
@@ -27,6 +29,7 @@
     "react-dom": "19.2.3"
   },
   "devDependencies": {
+    "@hey-api/openapi-ts": "^0.92.3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

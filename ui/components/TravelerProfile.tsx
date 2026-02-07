@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, memo } from 'react';
-import { User, Calendar, ArrowLeft, ArrowRight } from 'lucide-react';
+import { User, Calendar } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslations, useLocale } from 'next-intl';
 
@@ -210,11 +210,8 @@ function TravelerProfile({ onComplete, onBack, selectedGender = '', selectedAge 
       {/* Back Button */}
       <button
         onClick={onBack}
-        className={`w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 ${
-          locale === 'he' ? 'flex-row-reverse' : ''
-        }`}
+        className="w-full py-2.5 px-6 font-medium rounded-xl text-sm border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
       >
-        {locale === 'he' ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
         {t('backButton')}
       </button>
     </div>
