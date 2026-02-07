@@ -61,7 +61,7 @@ function DateRangePicker({ onSelect, onBack, startDate, endDate }: DateRangePick
   }, [month]);
 
   const handleDayClick = useCallback((day: Date) => {
-    if (isBefore(day, today)) return;
+    if (isBefore(day, today) && !isSameDay(day, today)) return;
     
     if (!rangeStart || (rangeStart && rangeEnd)) {
       // Start new selection
