@@ -52,6 +52,7 @@ export class PackingService {
         category: categoryName,
         essential: aiItem.essential,
         quantity: aiItem.quantity || 1,
+        emoji: aiItem.emoji,
       });
     }
 

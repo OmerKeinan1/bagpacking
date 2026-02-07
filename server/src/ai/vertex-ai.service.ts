@@ -8,6 +8,7 @@ export interface AIPackingItem {
   category: string;
   essential: boolean;
   quantity?: number;
+  emoji?: string;
 }
 
 export interface AIPreFlightTask {
@@ -32,9 +33,15 @@ CRITICAL SECURITY RULES:
 OUTPUT FORMAT (respond ONLY with this JSON):
 {
   "items": [
-    {"name": "item name", "category": "Clothing|Toiletries|Electronics|Documents|Medications|Accessories|Entertainment", "essential": true|false, "quantity": number}
+    {"name": "item name", "category": "Clothing|Toiletries|Electronics|Documents|Medications|Accessories|Entertainment", "essential": true|false, "quantity": number, "emoji": "👕"}
   ]
 }
+
+EMOJI RULES:
+- Include an appropriate emoji for EVERY item that visually represents it
+- Use single, clear emojis (e.g., 👕 for t-shirt, 👖 for pants, 🧦 for socks, 🩲 for underwear)
+- Choose emojis that match the specific item type (not just the category)
+- Examples: t-shirt=👕, pants=👖, jeans=👖, shorts=🩳, socks=🧦, underwear=🩲, dress=👗, jacket=🧥, shoes=👟, hat=🧢, sunglasses=🕶️, toothbrush=🪥, shampoo=🧴, phone charger=🔌, passport=🛂, medication=💊, backpack=🎒
 
 CATEGORIES TO INCLUDE:
 1. Clothing - ALL clothing items needed for the trip
@@ -325,64 +332,64 @@ ${locale === 'he' ? 'IMPORTANT: Write ALL item names in Hebrew. Category names m
     const shortsQty = isCompact ? 1 : Math.max(1, Math.ceil(totalBottoms / 3));
 
     // Clothing - Tops
-    items.push({ name: itemName('Underwear'), category: 'Clothing', essential: true, quantity: underwearQty });
-    items.push({ name: itemName('Socks'), category: 'Clothing', essential: true, quantity: socksQty });
-    items.push({ name: itemName('T-shirts'), category: 'Clothing', essential: true, quantity: Math.ceil(topsQty * 0.5) });
-    items.push({ name: itemName('Casual shirts'), category: 'Clothing', essential: true, quantity: Math.ceil(topsQty * 0.3) });
-    items.push({ name: itemName('Going out shirts'), category: 'Clothing', essential: false, quantity: Math.max(1, Math.ceil(topsQty * 0.2)) });
+    items.push({ name: itemName('Underwear'), category: 'Clothing', essential: true, quantity: underwearQty, emoji: '🩲' });
+    items.push({ name: itemName('Socks'), category: 'Clothing', essential: true, quantity: socksQty, emoji: '🧦' });
+    items.push({ name: itemName('T-shirts'), category: 'Clothing', essential: true, quantity: Math.ceil(topsQty * 0.5), emoji: '👕' });
+    items.push({ name: itemName('Casual shirts'), category: 'Clothing', essential: true, quantity: Math.ceil(topsQty * 0.3), emoji: '👔' });
+    items.push({ name: itemName('Going out shirts'), category: 'Clothing', essential: false, quantity: Math.max(1, Math.ceil(topsQty * 0.2)), emoji: '👔' });
     
     // Clothing - Bottoms (split into specific types)
-    items.push({ name: itemName('Jeans'), category: 'Clothing', essential: true, quantity: jeansQty });
+    items.push({ name: itemName('Jeans'), category: 'Clothing', essential: true, quantity: jeansQty, emoji: '👖' });
     if (casualPantsQty > 0) {
-      items.push({ name: itemName('Casual pants'), category: 'Clothing', essential: true, quantity: casualPantsQty });
+      items.push({ name: itemName('Casual pants'), category: 'Clothing', essential: true, quantity: casualPantsQty, emoji: '👖' });
     }
-    items.push({ name: itemName('Shorts'), category: 'Clothing', essential: false, quantity: shortsQty });
+    items.push({ name: itemName('Shorts'), category: 'Clothing', essential: false, quantity: shortsQty, emoji: '🩳' });
     
     // Clothing - Other
-    items.push({ name: itemName('Pajamas'), category: 'Clothing', essential: true, quantity: pajamasQty });
-    items.push({ name: itemName('Light jacket'), category: 'Clothing', essential: true, quantity: 1 });
-    items.push({ name: itemName('Comfortable walking shoes'), category: 'Clothing', essential: true, quantity: 1 });
+    items.push({ name: itemName('Pajamas'), category: 'Clothing', essential: true, quantity: pajamasQty, emoji: '🛏️' });
+    items.push({ name: itemName('Light jacket'), category: 'Clothing', essential: true, quantity: 1, emoji: '🧥' });
+    items.push({ name: itemName('Comfortable walking shoes'), category: 'Clothing', essential: true, quantity: 1, emoji: '👟' });
 
     // Gender-specific
     if (gender === 'female') {
-      items.push({ name: itemName('Bras'), category: 'Clothing', essential: true, quantity: Math.ceil(durationDays / 2) });
-      items.push({ name: itemName('Makeup bag'), category: 'Toiletries', essential: false, quantity: 1 });
-      items.push({ name: itemName('Hair ties'), category: 'Accessories', essential: false, quantity: 1 });
-      items.push({ name: itemName('Feminine hygiene products'), category: 'Toiletries', essential: true, quantity: 1 });
+      items.push({ name: itemName('Bras'), category: 'Clothing', essential: true, quantity: Math.ceil(durationDays / 2), emoji: '👙' });
+      items.push({ name: itemName('Makeup bag'), category: 'Toiletries', essential: false, quantity: 1, emoji: '💄' });
+      items.push({ name: itemName('Hair ties'), category: 'Accessories', essential: false, quantity: 1, emoji: '💇' });
+      items.push({ name: itemName('Feminine hygiene products'), category: 'Toiletries', essential: true, quantity: 1, emoji: '🩹' });
     }
 
     // Toiletries
-    items.push({ name: itemName('Toothbrush & toothpaste'), category: 'Toiletries', essential: true, quantity: 1 });
-    items.push({ name: itemName('Shampoo & conditioner'), category: 'Toiletries', essential: true, quantity: 1 });
-    items.push({ name: itemName('Body wash'), category: 'Toiletries', essential: true, quantity: 1 });
-    items.push({ name: itemName('Deodorant'), category: 'Toiletries', essential: true, quantity: 1 });
-    items.push({ name: itemName('Sunscreen'), category: 'Toiletries', essential: true, quantity: 1 });
-    items.push({ name: itemName('Moisturizer'), category: 'Toiletries', essential: false, quantity: 1 });
-    items.push({ name: itemName('Razor'), category: 'Toiletries', essential: false, quantity: 1 });
-    items.push({ name: itemName('Hairbrush'), category: 'Toiletries', essential: true, quantity: 1 });
+    items.push({ name: itemName('Toothbrush & toothpaste'), category: 'Toiletries', essential: true, quantity: 1, emoji: '🪥' });
+    items.push({ name: itemName('Shampoo & conditioner'), category: 'Toiletries', essential: true, quantity: 1, emoji: '🧴' });
+    items.push({ name: itemName('Body wash'), category: 'Toiletries', essential: true, quantity: 1, emoji: '🧼' });
+    items.push({ name: itemName('Deodorant'), category: 'Toiletries', essential: true, quantity: 1, emoji: '🧴' });
+    items.push({ name: itemName('Sunscreen'), category: 'Toiletries', essential: true, quantity: 1, emoji: '🧴' });
+    items.push({ name: itemName('Moisturizer'), category: 'Toiletries', essential: false, quantity: 1, emoji: '🧴' });
+    items.push({ name: itemName('Razor'), category: 'Toiletries', essential: false, quantity: 1, emoji: '🪒' });
+    items.push({ name: itemName('Hairbrush'), category: 'Toiletries', essential: true, quantity: 1, emoji: '💇' });
 
     // Electronics
-    items.push({ name: itemName('Phone charger'), category: 'Electronics', essential: true, quantity: 1 });
-    items.push({ name: itemName('Power adapter'), category: 'Electronics', essential: true, quantity: 1 });
-    items.push({ name: itemName('Portable charger'), category: 'Electronics', essential: true, quantity: 1 });
-    items.push({ name: itemName('Headphones'), category: 'Electronics', essential: false, quantity: 1 });
+    items.push({ name: itemName('Phone charger'), category: 'Electronics', essential: true, quantity: 1, emoji: '🔌' });
+    items.push({ name: itemName('Power adapter'), category: 'Electronics', essential: true, quantity: 1, emoji: '🔌' });
+    items.push({ name: itemName('Portable charger'), category: 'Electronics', essential: true, quantity: 1, emoji: '🔋' });
+    items.push({ name: itemName('Headphones'), category: 'Electronics', essential: false, quantity: 1, emoji: '🎧' });
 
     // Documents
-    items.push({ name: itemName('Passport/ID'), category: 'Documents', essential: true, quantity: 1 });
-    items.push({ name: itemName('Travel tickets'), category: 'Documents', essential: true, quantity: 1 });
-    items.push({ name: itemName('Hotel reservations'), category: 'Documents', essential: true, quantity: 1 });
-    items.push({ name: itemName('Credit cards & cash'), category: 'Documents', essential: true, quantity: 1 });
-    items.push({ name: itemName('Travel insurance'), category: 'Documents', essential: true, quantity: 1 });
+    items.push({ name: itemName('Passport/ID'), category: 'Documents', essential: true, quantity: 1, emoji: '🛂' });
+    items.push({ name: itemName('Travel tickets'), category: 'Documents', essential: true, quantity: 1, emoji: '🎫' });
+    items.push({ name: itemName('Hotel reservations'), category: 'Documents', essential: true, quantity: 1, emoji: '📝' });
+    items.push({ name: itemName('Credit cards & cash'), category: 'Documents', essential: true, quantity: 1, emoji: '💳' });
+    items.push({ name: itemName('Travel insurance'), category: 'Documents', essential: true, quantity: 1, emoji: '📄' });
 
     // Medications
-    items.push({ name: itemName('Prescription medications'), category: 'Medications', essential: true, quantity: 1 });
-    items.push({ name: itemName('Pain relievers'), category: 'Medications', essential: true, quantity: 1 });
-    items.push({ name: itemName('First aid kit'), category: 'Medications', essential: false, quantity: 1 });
+    items.push({ name: itemName('Prescription medications'), category: 'Medications', essential: true, quantity: 1, emoji: '💊' });
+    items.push({ name: itemName('Pain relievers'), category: 'Medications', essential: true, quantity: 1, emoji: '💊' });
+    items.push({ name: itemName('First aid kit'), category: 'Medications', essential: false, quantity: 1, emoji: '🩹' });
 
     // Accessories
-    items.push({ name: itemName('Sunglasses'), category: 'Accessories', essential: true, quantity: 1 });
-    items.push({ name: itemName('Day bag/backpack'), category: 'Accessories', essential: true, quantity: 1 });
-    items.push({ name: itemName('Reusable water bottle'), category: 'Accessories', essential: true, quantity: 1 });
+    items.push({ name: itemName('Sunglasses'), category: 'Accessories', essential: true, quantity: 1, emoji: '🕶️' });
+    items.push({ name: itemName('Day bag/backpack'), category: 'Accessories', essential: true, quantity: 1, emoji: '🎒' });
+    items.push({ name: itemName('Reusable water bottle'), category: 'Accessories', essential: true, quantity: 1, emoji: '🥤' });
 
     // Activity-specific
     const activitiesLower = activities.map(a => a.toLowerCase());
@@ -390,67 +397,67 @@ ${locale === 'he' ? 'IMPORTANT: Write ALL item names in Hebrew. Category names m
     // Ski/Snowboard/Winter Sports
     if (activitiesLower.some(a => a.includes('ski') || a.includes('snowboard') || a.includes('snow') || a.includes('winter sport'))) {
       // Ski Clothing
-      items.push({ name: itemName('Ski jacket'), category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: itemName('Ski pants'), category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: itemName('Ski gloves'), category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: itemName('Spare gloves'), category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: itemName('Thermal base layers'), category: 'Clothing', essential: true, quantity: 3 });
-      items.push({ name: itemName('Ski socks'), category: 'Clothing', essential: true, quantity: durationDays });
-      items.push({ name: itemName('Fleece/Mid layer'), category: 'Clothing', essential: true, quantity: 2 });
-      items.push({ name: itemName('Warm hat/Beanie'), category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: itemName('Neck gaiter/Scarf'), category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: itemName('Ski goggles'), category: 'Accessories', essential: true, quantity: 1 });
-      items.push({ name: itemName('Helmet'), category: 'Accessories', essential: true, quantity: 1 });
+      items.push({ name: itemName('Ski jacket'), category: 'Clothing', essential: true, quantity: 1, emoji: '🧥' });
+      items.push({ name: itemName('Ski pants'), category: 'Clothing', essential: true, quantity: 1, emoji: '👖' });
+      items.push({ name: itemName('Ski gloves'), category: 'Clothing', essential: true, quantity: 1, emoji: '🧤' });
+      items.push({ name: itemName('Spare gloves'), category: 'Clothing', essential: true, quantity: 1, emoji: '🧤' });
+      items.push({ name: itemName('Thermal base layers'), category: 'Clothing', essential: true, quantity: 3, emoji: '👕' });
+      items.push({ name: itemName('Ski socks'), category: 'Clothing', essential: true, quantity: durationDays, emoji: '🧦' });
+      items.push({ name: itemName('Fleece/Mid layer'), category: 'Clothing', essential: true, quantity: 2, emoji: '🧶' });
+      items.push({ name: itemName('Warm hat/Beanie'), category: 'Clothing', essential: true, quantity: 1, emoji: '🧢' });
+      items.push({ name: itemName('Neck gaiter/Scarf'), category: 'Clothing', essential: true, quantity: 1, emoji: '🧣' });
+      items.push({ name: itemName('Ski goggles'), category: 'Accessories', essential: true, quantity: 1, emoji: '🥽' });
+      items.push({ name: itemName('Helmet'), category: 'Accessories', essential: true, quantity: 1, emoji: '⛑️' });
       // Ski Accessories
-      items.push({ name: itemName('Hand/Toe warmers'), category: 'Accessories', essential: false, quantity: 5 });
-      items.push({ name: itemName('Ski pass holder'), category: 'Accessories', essential: false, quantity: 1 });
-      items.push({ name: itemName('Balaclava/Face mask'), category: 'Clothing', essential: false, quantity: 1 });
+      items.push({ name: itemName('Hand/Toe warmers'), category: 'Accessories', essential: false, quantity: 5, emoji: '🔥' });
+      items.push({ name: itemName('Ski pass holder'), category: 'Accessories', essential: false, quantity: 1, emoji: '🎫' });
+      items.push({ name: itemName('Balaclava/Face mask'), category: 'Clothing', essential: false, quantity: 1, emoji: '😷' });
       // Ski-specific documents
-      items.push({ name: itemName('Ski insurance policy'), category: 'Documents', essential: true, quantity: 1 });
+      items.push({ name: itemName('Ski insurance policy'), category: 'Documents', essential: true, quantity: 1, emoji: '📄' });
       // Ski medications/care
-      items.push({ name: itemName('Lip balm with SPF'), category: 'Toiletries', essential: true, quantity: 1 });
-      items.push({ name: itemName('High SPF sunscreen'), category: 'Toiletries', essential: true, quantity: 1 });
-      items.push({ name: itemName('Muscle relief cream'), category: 'Medications', essential: true, quantity: 1 });
-      items.push({ name: itemName('Knee bandages/supports'), category: 'Medications', essential: false, quantity: 1 });
-      items.push({ name: itemName('Cold medicine'), category: 'Medications', essential: false, quantity: 1 });
+      items.push({ name: itemName('Lip balm with SPF'), category: 'Toiletries', essential: true, quantity: 1, emoji: '💋' });
+      items.push({ name: itemName('High SPF sunscreen'), category: 'Toiletries', essential: true, quantity: 1, emoji: '🧴' });
+      items.push({ name: itemName('Muscle relief cream'), category: 'Medications', essential: true, quantity: 1, emoji: '🧴' });
+      items.push({ name: itemName('Knee bandages/supports'), category: 'Medications', essential: false, quantity: 1, emoji: '🩹' });
+      items.push({ name: itemName('Cold medicine'), category: 'Medications', essential: false, quantity: 1, emoji: '💊' });
       // Evening wear for après-ski
-      items.push({ name: itemName('Casual evening clothes'), category: 'Clothing', essential: true, quantity: 3 });
-      items.push({ name: itemName('Indoor slippers'), category: 'Clothing', essential: false, quantity: 1 });
-      items.push({ name: itemName('Warm indoor shoes'), category: 'Clothing', essential: true, quantity: 1 });
+      items.push({ name: itemName('Casual evening clothes'), category: 'Clothing', essential: true, quantity: 3, emoji: '👔' });
+      items.push({ name: itemName('Indoor slippers'), category: 'Clothing', essential: false, quantity: 1, emoji: '🥿' });
+      items.push({ name: itemName('Warm indoor shoes'), category: 'Clothing', essential: true, quantity: 1, emoji: '👞' });
     }
     
     // Beach/Swimming
     if (activitiesLower.some(a => a.includes('beach') || a.includes('swim') || a.includes('pool'))) {
-      items.push({ name: itemName('Swimsuit'), category: 'Clothing', essential: true, quantity: 2 });
-      items.push({ name: itemName('Beach towel'), category: 'Accessories', essential: true, quantity: 1 });
-      items.push({ name: itemName('Flip-flops'), category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: itemName('Beach cover-up'), category: 'Clothing', essential: false, quantity: 1 });
-      items.push({ name: itemName('Waterproof phone case'), category: 'Accessories', essential: false, quantity: 1 });
+      items.push({ name: itemName('Swimsuit'), category: 'Clothing', essential: true, quantity: 2, emoji: '🩱' });
+      items.push({ name: itemName('Beach towel'), category: 'Accessories', essential: true, quantity: 1, emoji: '🏖️' });
+      items.push({ name: itemName('Flip-flops'), category: 'Clothing', essential: true, quantity: 1, emoji: '🩴' });
+      items.push({ name: itemName('Beach cover-up'), category: 'Clothing', essential: false, quantity: 1, emoji: '👗' });
+      items.push({ name: itemName('Waterproof phone case'), category: 'Accessories', essential: false, quantity: 1, emoji: '📱' });
     }
     
     // Hiking/Outdoor
     if (activitiesLower.some(a => a.includes('hik') || a.includes('outdoor') || a.includes('trek'))) {
-      items.push({ name: itemName('Hiking boots'), category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: itemName('Athletic socks'), category: 'Clothing', essential: true, quantity: 3 });
-      items.push({ name: itemName('Quick-dry shirts'), category: 'Clothing', essential: true, quantity: 3 });
-      items.push({ name: itemName('Rain jacket'), category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: itemName('Hiking poles'), category: 'Accessories', essential: false, quantity: 1 });
+      items.push({ name: itemName('Hiking boots'), category: 'Clothing', essential: true, quantity: 1, emoji: '🥾' });
+      items.push({ name: itemName('Athletic socks'), category: 'Clothing', essential: true, quantity: 3, emoji: '🧦' });
+      items.push({ name: itemName('Quick-dry shirts'), category: 'Clothing', essential: true, quantity: 3, emoji: '👕' });
+      items.push({ name: itemName('Rain jacket'), category: 'Clothing', essential: true, quantity: 1, emoji: '🧥' });
+      items.push({ name: itemName('Hiking poles'), category: 'Accessories', essential: false, quantity: 1, emoji: '🥍' });
     }
     
     // Business/Formal
     if (activitiesLower.some(a => a.includes('business') || a.includes('formal') || a.includes('meeting'))) {
-      items.push({ name: itemName('Formal outfit'), category: 'Clothing', essential: true, quantity: 2 });
-      items.push({ name: itemName('Dress shoes'), category: 'Clothing', essential: true, quantity: 1 });
-      items.push({ name: itemName('Tie/Accessories'), category: 'Accessories', essential: false, quantity: 2 });
-      items.push({ name: itemName('Laptop'), category: 'Electronics', essential: true, quantity: 1 });
-      items.push({ name: itemName('Business cards'), category: 'Documents', essential: false, quantity: 1 });
+      items.push({ name: itemName('Formal outfit'), category: 'Clothing', essential: true, quantity: 2, emoji: '🤵' });
+      items.push({ name: itemName('Dress shoes'), category: 'Clothing', essential: true, quantity: 1, emoji: '👞' });
+      items.push({ name: itemName('Tie/Accessories'), category: 'Accessories', essential: false, quantity: 2, emoji: '👔' });
+      items.push({ name: itemName('Laptop'), category: 'Electronics', essential: true, quantity: 1, emoji: '💻' });
+      items.push({ name: itemName('Business cards'), category: 'Documents', essential: false, quantity: 1, emoji: '💼' });
     }
 
     // Entertainment (common for all trips)
-    items.push({ name: itemName('Books/E-reader'), category: 'Entertainment', essential: false, quantity: 1 });
-    items.push({ name: itemName('Playing cards/Games'), category: 'Entertainment', essential: false, quantity: 1 });
-    items.push({ name: itemName('Snacks'), category: 'Accessories', essential: false, quantity: 1 });
-    items.push({ name: itemName('Tissues'), category: 'Toiletries', essential: true, quantity: 1 });
+    items.push({ name: itemName('Books/E-reader'), category: 'Entertainment', essential: false, quantity: 1, emoji: '📚' });
+    items.push({ name: itemName('Playing cards/Games'), category: 'Entertainment', essential: false, quantity: 1, emoji: '🃏' });
+    items.push({ name: itemName('Snacks'), category: 'Accessories', essential: false, quantity: 1, emoji: '🍿' });
+    items.push({ name: itemName('Tissues'), category: 'Toiletries', essential: true, quantity: 1, emoji: '🤧' });
 
     return { items };
   }
@@ -492,11 +499,17 @@ ${locale === 'he' ? 'IMPORTANT: Write ALL item names in Hebrew. Category names m
             ? Math.floor(item.quantity)
             : 1; // Default to 1 if not specified
           
+          // Validate emoji if present (single emoji character)
+          const emoji = typeof item.emoji === 'string' && item.emoji.length > 0 && item.emoji.length <= 10
+            ? item.emoji
+            : undefined;
+          
           return {
             name: item.name.slice(0, 100),
             category: validCategories.includes(item.category) ? item.category : 'Other',
             essential: Boolean(item.essential),
             quantity,
+            emoji,
           };
         });
 

@@ -31,6 +31,13 @@ export class PackingItem {
     example: 3,
   })
   quantity?: number;
+
+  @ApiProperty({
+    description: 'Emoji icon for the item',
+    required: false,
+    example: '👕',
+  })
+  emoji?: string;
 }
 
 export class PreFlightTaskItem {

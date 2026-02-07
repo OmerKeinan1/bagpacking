@@ -17,7 +17,8 @@ ARG NEXT_PUBLIC_GA_MEASUREMENT_ID=
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_GA_MEASUREMENT_ID=$NEXT_PUBLIC_GA_MEASUREMENT_ID
 
-RUN npm run build
+# Skip prebuild hook (openapi-ts generation) - should be done before Docker build
+RUN npx next build
 
 # Production stage
 FROM node:20-alpine AS production

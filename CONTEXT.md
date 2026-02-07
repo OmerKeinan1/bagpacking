@@ -146,8 +146,11 @@ bagpacking/
 │   ├── deploy.sh                 # Helm deployment script
 │   └── quick-deploy-prod.sh      # Production quick deploy
 └── .github/workflows/
-    ├── ci.yml               # Test & lint workflow
-    └── deploy.yml           # Deployment workflow (manual)
+    ├── pull-request.yml     # PR CI (lint, test, build)
+    ├── deploy-production.yml # Production deployment (Workload Identity)
+    ├── rollback.yml         # Production rollback
+    ├── ci.yml               # Legacy (deprecated)
+    └── deploy.yml           # Legacy (deprecated)
 ```
 
 ---
@@ -268,28 +271,49 @@ The application uses OpenAPI 3.0 as a contract between frontend and backend, ens
 
 ### Tables
 
-**Category**
-- `id` (Int, PK)
-- `name` (String) - e.g., "Clothing", "Toiletries"
-- `sortOrder` (Int)
+**Category** (`categories`)
+- `id` (String/UUID, PK)
+- `name` (String) - e.g., "Clothing", "Toiletries", "Electronics", "Documents", "Medications", "Accessories", "Entertainment"
+- `type` (VarChar(20)) - `'packing'` or `'task'`
+- `sortOrder` (Int, default 0)
+- `createdAt` / `updatedAt` (DateTime)
 
-**Template**
-- `id` (Int, PK)
-- `name` (String) - e.g., "Beach", "Ski", "Business"
-- `type` (String) - Trip type identifier
+**Template** (`templates`)
+- `id` (String/UUID, PK)
+- `name` (String) - e.g., "Beach Vacation", "City Break", "Mountain Trip", "Business Trip", "Camping", "Road Trip"
+- `tripType` (String) - Trip type identifier (e.g., `beach`, `city`, `mountains`, `business`, `camping`, `road_trip`)
+- `createdAt` / `updatedAt` (DateTime)
 
-**Item**
-- `id` (Int, PK)
+**Item** (`items`)
+- `id` (String/UUID, PK)
 - `name` (String) - Item name
-- `quantity` (Int) - Base quantity
-- `categoryId` (Int, FK → Category)
-- `templateId` (Int?, optional FK → Template)
+- `essential` (Boolean, default false) - Whether the item is essential
+- `quantity` (Int?, optional) - Base quantity (scaled by trip duration)
+- `categoryId` (String, FK → Category)
+- `templateId` (String?, optional FK → Template)
 - Universal items have `templateId: null`
+- `createdAt` / `updatedAt` (DateTime)
+
+**PreFlightTask** (`pre_flight_tasks`)
+- `id` (String/UUID, PK)
+- `name` (String) - e.g., "Check passport validity"
+- `description` (String?, optional) - Detailed description
+- `triggerCondition` (String) - When to show: `'international'`, `'always'`, `'long_trip'`
+- `sortOrder` (Int, default 0)
+- `createdAt` / `updatedAt` (DateTime)
 
 ### Data Strategy
-- **Universal items:** Core essentials everyone needs (underwear, toothbrush, phone charger, etc.)
-- **Template items:** Activity-specific items (swimsuit for beach, ski gear for skiing, etc.)
+- **Universal items:** Core essentials everyone needs (underwear, toothbrush, phone charger, etc.) - `templateId: null`
+- **Template items:** Activity-specific items (swimsuit for beach, business suit for business trips, etc.)
+- **Pre-flight tasks:** Conditional tasks triggered by trip type (international, long trip, etc.)
 - **AI enhancement:** Gemini adjusts quantities and adds trip-specific items based on weather, duration, gender, age, packing style
+
+### Seed Data (100+ items)
+- **7 categories:** Clothing, Toiletries, Electronics, Documents, Medications, Accessories, Entertainment
+- **6 templates:** Beach Vacation, City Break, Mountain Trip, Business Trip, Camping, Road Trip
+- **10 pre-flight tasks:** Passport check, visa, travel insurance, bank notification, online check-in, offline maps, pet care, out-of-office, airport transfer, weather check
+- **40+ universal items** across all categories
+- **30+ template-specific items** for beach, city, and business trips
 
 ---
 
@@ -547,11 +571,13 @@ NEXT_PUBLIC_API_URL=http://packpartner-server:3001
 ## Known Issues & Limitations
 
 ### Current Limitations
-1. **Tests:** No test suite implemented yet (CI configured with continue-on-error)
-2. **HTTPS:** SSL certificate still provisioning (~30-45 minutes remaining)
-3. **Monitoring:** No observability stack (Prometheus/Grafana) - deferred
-4. **Backup:** Cloud SQL backups configured but not tested
-5. **Scaling:** HPA configured but not load tested
+1. **Tests:** Only 1 basic E2E test exists (CI configured with continue-on-error)
+2. **Monitoring:** No observability stack (Prometheus/Grafana) - basic NestJS logging only
+3. **Backup Restore:** Cloud SQL backups run daily but restore procedure not tested/documented
+4. **Scaling:** HPA configured (server 2-5 replicas) but not load tested
+5. **Network Policies:** No pod-to-pod network isolation configured
+6. **Caching:** No application-level caching (Redis commented out in docker-compose)
+7. **No .dockerignore:** Missing for both server and UI Docker builds
 
 ### Resolved Issues
 - ✅ Docker image platform mismatch (ARM64 vs AMD64) - Fixed with `docker buildx`
@@ -560,6 +586,11 @@ NEXT_PUBLIC_API_URL=http://packpartner-server:3001
 - ✅ Workload Identity binding for packpartner namespace
 - ✅ GCE ingress not provisioning - Fixed by changing services to NodePort
 - ✅ VPC peering for Cloud SQL private connectivity
+- ✅ HTTPS/SSL - GCP Managed Certificates provisioned with HTTPS redirect
+- ✅ Raw fetch replaced with type-safe OpenAPI client
+- ✅ Frontend/backend type drift - Eliminated via OpenAPI codegen
+- ✅ i18n - English + Hebrew with next-intl
+- ✅ PWA support - manifest.json + service worker
 
 ---
 
@@ -833,40 +864,42 @@ kubectl describe ingress packpartner-ingress -n packpartner
 
 ## Next Steps
 
-### Immediate (0-24 hours)
+### Completed
 - [x] ~~Fix server image build and push~~
 - [x] ~~Configure database connection~~
 - [x] ~~Get HTTP site live~~
-- [x] ~~Google Analytics integration~~
-- [x] ~~Set up GitHub Actions CI/CD pipeline~~
+- [x] ~~Google Analytics 4 integration~~ (GA ID: G-1CDW6R0RN2)
+- [x] ~~Set up GitHub Actions CI/CD pipeline~~ (Workload Identity Federation, no static keys)
 - [x] ~~Implement OpenAPI spec with type-safe API client~~
-- [ ] Configure GitHub secrets for automated deployment
-- [ ] Wait for HTTPS certificate provisioning
-- [x] Test full user flow on production
-- [x] Fix any UX issues that arise from real usage
+- [x] ~~Configure GitHub secrets for automated deployment~~ (uses Workload Identity, no secrets needed)
+- [x] ~~HTTPS certificate provisioning~~ (GCP Managed Certificates + HTTPS redirect)
+- [x] ~~Test full user flow on production~~
+- [x] ~~Fix UX issues from real usage~~
+- [x] ~~Configure automated database backups~~ (Cloud SQL daily at 3:00 AM)
+- [x] ~~Optimize Docker image sizes~~ (multi-stage builds, Alpine, non-root users)
+- [x] ~~Add PWA support~~ (manifest.json + service worker with caching)
+- [x] ~~Multi-language support (i18n)~~ (English + Hebrew via next-intl)
 
 ### Short Term (1-7 days)
-- [ ] Implement automated tests (Jest for backend, Playwright for E2E)
-- [ ] Add Prometheus/Grafana for monitoring
+- [ ] Implement automated tests (Jest for backend, Playwright for E2E) - only 1 basic E2E test exists
+- [ ] Add Prometheus/Grafana for monitoring - basic NestJS logging only
 - [ ] Set up Cloud Logging exports
-- [ ] Configure automated database backups
-- [ ] Optimize Docker image sizes
+- [ ] Add .dockerignore files for server and UI
 
 ### Medium Term (1-4 weeks)
 - [ ] Create dedicated prod GKE cluster (after quota increase)
 - [ ] Add Network Policies for pod-to-pod security
-- [ ] Implement caching layer (Redis) for repeated trips
-- [x] ~~Add Google Analytics 4 integration~~ (implemented, needs GA ID)
-- [ ] Build Capacitor native apps for iOS/Android
-- [ ] Add PWA offline support
+- [ ] Implement caching layer (Redis) for repeated trips - Redis commented out in docker-compose
+- [ ] Build Capacitor native apps for iOS/Android - config exists, no native projects yet
+- [ ] Test and document database backup restore procedure
 
 ### Long Term (1-3 months)
-- [ ] Multi-language support (i18n)
 - [ ] User accounts (optional - save lists)
 - [ ] Social sharing (share packing lists)
 - [ ] Trip collaboration (group trips)
-- [ ] Weather API integration for real forecasts
+- [ ] Weather API integration for real forecasts (AI currently uses general knowledge only)
 - [ ] Packing tips and travel advice content
+- [ ] Additional languages beyond English/Hebrew
 
 ---
 

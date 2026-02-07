@@ -15,6 +15,23 @@ echo "🚀 Deploying Pack Pals with Google Analytics tracking..."
 # Navigate to repo root
 cd "$(dirname "$0")/.."
 
+# Generate OpenAPI spec and API client before Docker build
+echo ""
+echo "📝 Generating OpenAPI spec from server..."
+cd server
+npm ci --silent
+npx prisma generate
+npm run build
+npm run openapi:export
+cd ..
+
+echo ""
+echo "🔄 Generating type-safe API client for UI..."
+cd ui
+npm ci --silent
+npm run generate:api
+cd ..
+
 # Build UI with Google Analytics
 echo ""
 echo "📦 Building UI with Google Analytics (${GA_ID})..."

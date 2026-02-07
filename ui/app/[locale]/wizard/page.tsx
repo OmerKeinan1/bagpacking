@@ -54,7 +54,12 @@ export default function WizardPage() {
   const totalSteps = 4;
 
   const handleProfileComplete = (gender: string, age: number, packingStyle: string) => {
-    setTripData((prev) => ({ ...prev, gender, age, packingStyle }));
+    setTripData((prev) => ({
+      ...prev,
+      gender: gender as GenerateListDto['gender'],
+      age,
+      packingStyle: packingStyle as GenerateListDto['packingStyle'],
+    }));
     setStep(2);
   };
 
@@ -90,7 +95,8 @@ export default function WizardPage() {
         let shouldRetry = false;
         
         // Handle specific error types based on status code
-        const status = response.error.status;
+        const error = response.error as any;
+        const status = error.status;
         
         if (status === 429) {
           errorMessage = 'Rate limit exceeded. Please wait a moment and try again.';
@@ -98,9 +104,9 @@ export default function WizardPage() {
           errorMessage = `Server error (${status}). ${retryCount < maxRetries ? 'Retrying...' : 'Please try again later.'}`;
           shouldRetry = retryCount < maxRetries;
         } else if (status === 400) {
-          errorMessage = response.error.message || 'Invalid request. Please check your trip details.';
+          errorMessage = error.message || 'Invalid request. Please check your trip details.';
         } else {
-          errorMessage = response.error.message || errorMessage;
+          errorMessage = error.message || errorMessage;
         }
         
         // Retry for transient errors
@@ -193,8 +199,8 @@ export default function WizardPage() {
             <ActivityChips
               onComplete={handleActivitiesComplete}
               onBack={goBack}
-              selectedActivities={tripData.activities}
-              customNotes={tripData.customNotes}
+              selectedActivities={tripData.activities || []}
+              customNotes={tripData.customNotes || ''}
             />
           )}
           {step === 4 && (
