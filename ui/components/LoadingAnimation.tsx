@@ -47,43 +47,32 @@ function LoadingAnimation() {
         
         {/* Rotating airplane orbit */}
         <div className="absolute inset-0 animate-spin-slow">
-          <svg viewBox="0 0 192 192" className="w-full h-full">
-            {/* Dotted orbit path - circular orbit around the globe */}
-            <circle
-              cx="96"
-              cy="96"
-              r="88"
-              fill="none"
-              stroke="#9ca3af"
-              strokeWidth="1.5"
-              strokeDasharray="4,6"
-              opacity="0.4"
-            />
-            {/* SVG Airplane icon at the top of the orbit */}
-            <g transform="translate(96, 8) scale(2)">
-              {/* Airplane body */}
-              <path
-                d="M0,-6 L-2,-2 L-6,2 L-3,2 L-3,6 L-1,6 L-1,2 L1,2 L1,6 L3,6 L3,2 L6,2 L2,-2 Z"
-                fill="#4A90E2"
-                stroke="#2E5C8A"
-                strokeWidth="0.5"
+          <div className="relative w-full h-full">
+            {/* Dotted orbit path */}
+            <svg viewBox="0 0 192 192" className="w-full h-full absolute inset-0">
+              <circle
+                cx="96"
+                cy="96"
+                r="88"
+                fill="none"
+                stroke="#9ca3af"
+                strokeWidth="1.5"
+                strokeDasharray="4,6"
+                opacity="0.4"
               />
-              {/* Airplane wings */}
-              <ellipse
-                cx="0"
-                cy="-1"
-                rx="7"
-                ry="2"
-                fill="#5FB3A1"
-                opacity="0.9"
+            </svg>
+            {/* Airplane icon at the top of the orbit */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
+              <Image
+                src="/airplane-loading.png"
+                alt="Airplane"
+                width={48}
+                height={48}
+                className="object-contain"
+                priority
               />
-              {/* Airplane tail */}
-              <path
-                d="M-1.5,4 L-1.5,7 L0,6 L1.5,7 L1.5,4 Z"
-                fill="#4A90E2"
-              />
-            </g>
-          </svg>
+            </div>
+          </div>
         </div>
       </div>
 

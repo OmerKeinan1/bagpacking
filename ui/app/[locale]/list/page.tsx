@@ -60,11 +60,11 @@ export default function ListPage() {
   }, []);
 
   useEffect(() => {
-    setIsLoaded(true);
     if (!packingList || !tripData) {
       router.push('/wizard');
     } else {
       setPackingItems(packingList.packingItems);
+      setIsLoaded(true);
     }
   }, [packingList, tripData, router]);
 
