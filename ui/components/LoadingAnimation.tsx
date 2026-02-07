@@ -32,38 +32,57 @@ function LoadingAnimation() {
   return (
     <div className="h-screen overflow-hidden bg-gray-50 flex flex-col items-center justify-center px-6">
       {/* Globe with rotating plane animation */}
-      <div className="relative w-40 h-40 mb-8">
-        {/* Globe image */}
+      <div className="relative w-48 h-48 mb-8">
+        {/* Globe image (static) */}
         <div className="absolute inset-0 flex items-center justify-center">
           <Image
             src="/loading-globe.png"
             alt="Loading"
-            width={160}
-            height={160}
-            className="object-contain opacity-90"
+            width={192}
+            height={192}
+            className="object-contain"
             priority
           />
         </div>
         
-        {/* Rotating plane path */}
+        {/* Rotating airplane orbit */}
         <div className="absolute inset-0 animate-spin-slow">
-          <svg viewBox="0 0 160 160" className="w-full h-full">
-            {/* Dotted orbit path */}
-            <ellipse
-              cx="80"
-              cy="80"
-              rx="75"
-              ry="30"
+          <svg viewBox="0 0 192 192" className="w-full h-full">
+            {/* Dotted orbit path - circular orbit around the globe */}
+            <circle
+              cx="96"
+              cy="96"
+              r="88"
               fill="none"
               stroke="#9ca3af"
               strokeWidth="1.5"
-              strokeDasharray="4,4"
-              opacity="0.5"
+              strokeDasharray="4,6"
+              opacity="0.4"
             />
-            {/* Plane emoji on the path */}
-            <text x="155" y="85" fontSize="20" className="animate-none">
-              ✈️
-            </text>
+            {/* SVG Airplane icon at the top of the orbit */}
+            <g transform="translate(96, 8) scale(2)">
+              {/* Airplane body */}
+              <path
+                d="M0,-6 L-2,-2 L-6,2 L-3,2 L-3,6 L-1,6 L-1,2 L1,2 L1,6 L3,6 L3,2 L6,2 L2,-2 Z"
+                fill="#4A90E2"
+                stroke="#2E5C8A"
+                strokeWidth="0.5"
+              />
+              {/* Airplane wings */}
+              <ellipse
+                cx="0"
+                cy="-1"
+                rx="7"
+                ry="2"
+                fill="#5FB3A1"
+                opacity="0.9"
+              />
+              {/* Airplane tail */}
+              <path
+                d="M-1.5,4 L-1.5,7 L0,6 L1.5,7 L1.5,4 Z"
+                fill="#4A90E2"
+              />
+            </g>
           </svg>
         </div>
       </div>
