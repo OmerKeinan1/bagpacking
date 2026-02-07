@@ -5,6 +5,7 @@ import { useRouter } from '@/i18n/routing';
 import { RotateCcw, Download } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 import type { PackingListResponse, PackingItem, PackingCategory, PreFlightTaskItem } from '@/lib/api/generated/types.gen';
+import LoadingAnimation from '@/components/LoadingAnimation';
 
 // Unified travel app color palette
 const COLORS = {
@@ -161,11 +162,7 @@ export default function ListPage() {
   }, [router]);
 
   if (!isLoaded || !packingList || !tripData) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-t-transparent rounded-full animate-spin" style={{borderColor: COLORS.primaryBlue, borderTopColor: 'transparent'}}></div>
-      </div>
-    );
+    return <LoadingAnimation />;
   }
 
   return (
