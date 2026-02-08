@@ -71,6 +71,8 @@ const getItemEmoji = (itemName: string, category: string): string => {
   
   // Electronics - Check specific patterns BEFORE generic ones
   if (name.includes('portable charger') || name.includes('power bank') || name.includes('מטען נייד')) return '🔋';
+  if (name.includes('headlamp') || name.includes('flashlight') || name.includes('פנס')) return '🔦';
+  if (name.includes('speaker') || name.includes('רמקול')) return '🔊';
   if (name.includes('phone') || name.includes('טלפון')) return '📱';
   if (name.includes('laptop') || name.includes('computer') || name.includes('מחשב')) return '💻';
   if (name.includes('charger') || name.includes('cable') || name.includes('adapter') || name.includes('מטען') || name.includes('מתאם')) return '🔌';
@@ -114,6 +116,8 @@ const getItemEmoji = (itemName: string, category: string): string => {
   if (name.includes('fleece') || name.includes('פליס')) return '🧶';
   if (name.includes('thermal') || name.includes('שכבות תרמיות') || name.includes('תרמי')) return '👕';
   if (name.includes('balaclava') || name.includes('face mask') || name.includes('מסיכת פנים')) return '😷';
+  if (name.includes('sleeping bag') || name.includes('sleep liner') || name.includes('שק שינה') || name.includes('ציפה')) return '🛏️';
+  if (name.includes('rain cover') || name.includes('כיסוי תרמיל') || name.includes('כיסוי גשם')) return '🌧️';
   
   // Toiletries
   if (name.includes('toothbrush') || name.includes('toothpaste') || name.includes('מברשת שיניים') || name.includes('משחת שיניים')) return '🪥';
@@ -123,20 +127,24 @@ const getItemEmoji = (itemName: string, category: string): string => {
   if (name.includes('perfume') || name.includes('cologne')) return '💐';
   if (name.includes('sunscreen') || name.includes('sunblock') || name.includes('הגנה')) return '🧴';
   if (name.includes('moisturizer') || name.includes('lotion') || name.includes('לחות')) return '🧴';
-  if (name.includes('towel') || name.includes('מגבת')) return '🧻';
+  if (name.includes('towel') || name.includes('מגבת')) return '🏖️';
   if (name.includes('feminine') || name.includes('hygiene') || name.includes('היגיינה נשי')) return '🩹';
+  if (name.includes('insect') || name.includes('repellent') || name.includes('bug spray') || name.includes('יתושים') || name.includes('דוחה')) return '🦟';
   
   // Medications
   if (name.includes('medicine') || name.includes('medication') || name.includes('pill') || name.includes('prescription') || 
       name.includes('תרופ') || name.includes('מרשם')) return '💊';
   if (name.includes('first aid') || name.includes('bandage') || name.includes('band-aid') || 
-      name.includes('עזרה ראשונה') || name.includes('תחבושת')) return '🩹';
+      name.includes('עזרה ראשונה') || name.includes('תחבושת') || name === 'kit' || name.includes('ערכה')) return '🩹';
   if (name.includes('pain') || name.includes('reliever') || name.includes('כאב')) return '💊';
   
   // Accessories & Others
   if (name.includes('hiking pole') || name.includes('מקלות הליכה')) return '🥍';
   if (name.includes('sunglasses') || name.includes('glasses') || name.includes('משקפי שמש')) return '🕶️';
-  if (name.includes('bag') || name.includes('backpack') || name.includes('luggage') || name.includes('תיק') || name.includes('תרמיל')) return '🎒';
+  if (name.includes('padlock') || name.includes('lock') || name.includes('מנעול') || name.includes('אבטח')) return '🔒';
+  if (name.includes('knife') || name.includes('multi-tool') || name.includes('אולר')) return '🔪';
+  if (name.includes('laundry') || name.includes('כביסה')) return '🧺';
+  if (name.includes('bag') || name.includes('backpack') || name.includes('luggage') || name.includes('תיק') || name.includes('תרמיל') || name.includes('מוצילה')) return '🎒';
   if (name.includes('umbrella')) return '☂️';
   if (name.includes('water bottle') || name.includes('bottle') || name.includes('בקבוק')) return '🥤';
   if (name.includes('book') || name.includes('ספר')) return '📚';

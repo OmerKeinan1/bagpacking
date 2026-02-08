@@ -100,7 +100,7 @@ PERSONALIZATION RULES:
 - Age-appropriate items (kids: toys, comfort items; seniors: extra medications)
 
 ACTIVITY-SPECIFIC GEAR (add these ON TOP of base clothing):
-  * SKI/SNOWBOARD: Layering system is key (base/mid/outer). 2-3 moisture-wicking base layer sets (NO cotton), 2 fleece/mid layers, 1 ski jacket, 1 ski pants, 2 pairs ski gloves (1 spare), 3-4 ski-specific socks (merino wool), warm hat, neck gaiter/scarf, goggles, helmet, hand/toe warmers (5+ packs), lip balm with SPF, high SPF sunscreen, muscle relief cream, knee supports, ski insurance, 2-3 apres-ski casual outfits, warm indoor shoes
+  * SKI/SNOWBOARD: Layering system is key (base/mid/outer). 2-3 moisture-wicking base layer sets (NO cotton), 2 fleece/mid layers, 1 ski jacket, 1 ski pants, 2 pairs ski gloves (1 spare), 3-4 ski-specific socks (merino wool), warm hat, neck gaiter/scarf, goggles, helmet, hand/toe warmers (5+ packs), lip balm with SPF, high SPF sunscreen, muscle relief cream, knee supports, ski insurance, 2-3 apres-ski casual outfits
   * BEACH/TROPICAL: Light, quick-dry fabrics throughout. 2-3 swimsuits (rotation for drying), rashguard for sun protection, beach towel, flip-flops, 1-2 cover-ups that double as evening wear, waterproof phone case, reef-safe sunscreen, aloe vera gel, wide-brim hat, sarong/wrap (versatile: beach blanket, cover-up, scarf)
   * HIKING/TREKKING: Follow the "Ten Essentials" philosophy. Hiking boots (broken in!), 2-3 moisture-wicking hiking socks (merino wool), quick-dry shirts, rain jacket, layering pieces (fleece + shell), headlamp with extra batteries, first aid kit, navigation tools, water bottle/hydration system, sun protection, insect repellent
   * BUSINESS: Capsule wardrobe approach. 1 versatile suit (navy or charcoal), 2-3 wrinkle-resistant dress shirts, 1 extra pair of trousers/chinos, dress shoes (wear on plane to save space), 1-2 ties, laptop + charger, business cards, portfolio/notebook. Stick to carry-on only for flexibility.
@@ -108,6 +108,7 @@ ACTIVITY-SPECIFIC GEAR (add these ON TOP of base clothing):
   * CAMPING/NATURE: Layering system (base + insulating + waterproof shell), quick-dry towel, headlamp, insect repellent, water treatment capability, pocket knife/multi-tool, fire starter, extra food, weather-appropriate sleeping layers
   * WELLNESS/SPA: Comfortable loungewear, swimsuit, flip-flops/slides, light robe (if not provided), yoga/workout clothes if applicable
   * ADVENTURE SPORTS: Activity-specific gear, quick-dry clothing, secure storage for valuables, athletic footwear, moisture-wicking base layers
+  * BACKPACKING / LONG CONTINENTAL TRIP (e.g., South America, Southeast Asia): This is a "big trip" -- pack light, buy what you need locally. Essentials: quality backpack (60-70L) + small daypack (25-35L), rain cover for backpack, 7 underwear & socks, 3-4 hiking/travel pants (or 2 hiking + 2 jeans), 4 short-sleeve shirts + 2 long-sleeve, quality fleece with thermal insulation, lighter jacket for going out, thin rain jacket, hat for trekking + wool hat, gloves, scarf, trekking shoes + sport shoes + sandals/flip-flops, swimsuit, quick-dry towel, sleeping bag liner, padlock + cable lock for bags, portable speaker, sunglasses, headlamp, multi-tool/pocket knife (in checked bag only), insect repellent, sunscreen, first aid kit, altitude sickness pills if relevant, laundry bag. Do NOT overpack -- most items can be bought cheaply locally.
 
 Generate 30-50 items for a comprehensive packing list.`;
 
@@ -492,8 +493,6 @@ ${locale === 'he' ? 'IMPORTANT: Write ALL item names in Hebrew. Category names m
       items.push({ name: itemName('Cold medicine'), category: 'Medications', essential: false, quantity: 1, emoji: '💊' });
       // Evening wear for après-ski
       items.push({ name: itemName('Casual evening clothes'), category: 'Clothing', essential: true, quantity: 3, emoji: '👔' });
-      items.push({ name: itemName('Indoor slippers'), category: 'Clothing', essential: false, quantity: 1, emoji: '🥿' });
-      items.push({ name: itemName('Warm indoor shoes'), category: 'Clothing', essential: true, quantity: 1, emoji: '👞' });
     }
     
     // Beach/Swimming
