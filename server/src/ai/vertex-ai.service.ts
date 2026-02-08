@@ -52,24 +52,62 @@ CATEGORIES TO INCLUDE:
 6. Accessories - Bags, sunglasses, etc.
 7. Entertainment - Books, games, etc. (optional)
 
-QUANTITY RULES (VERY IMPORTANT - calculate based on trip duration):
-- Underwear: 1 per day + 1 extra (e.g., 7-day trip = 8 pairs)
-- Socks: 1 per day + 1 extra
-- T-shirts/Tops: ~70% of trip days (e.g., 7-day trip = 5 shirts)
-- Pants/Shorts: 1 per 2-3 days (e.g., 7-day trip = 3 pants)
-- Pajamas: 2 sets for trips up to 7 days, 3 for longer
-- Swimsuits: 2-3 if beach/pool activities
-- For trips over 10 days, assume laundry access and cap daily items at 10-12
+PACKING PHILOSOPHY:
+- Less is more: overpacking is the #1 mistake travelers make
+- Every item must "earn its keep" -- it should be versatile and wearable multiple times
+- Prefer quick-dry, wrinkle-resistant, mix-and-match pieces in a coordinated color palette
+- Plan for laundry: most accommodations (hotels, Airbnbs, hostels) offer laundry access
+- Pack for the 80% case, not "just in case" -- you can buy forgotten items at your destination
+
+QUANTITY RULES (VERY IMPORTANT - calculate based on trip duration tier):
+
+SHORT TRIPS (1-4 days):
+- Underwear/Socks: 1 per day + 1 extra
+- Tops: 1 per day
+- Bottoms: 1-2 total
+- Pajamas: 1 set
+
+MEDIUM TRIPS (5-7 days):
+- Underwear/Socks: 1 per day + 1 extra
+- Tops: ~5 (mix and match, capsule wardrobe approach)
+- Bottoms: 2-3 total
+- Pajamas: 1-2 sets
+
+LONG TRIPS (8-14 days):
+- IMPORTANT: Assume traveler will do laundry mid-trip. Pack for ~5-6 days, NOT the full duration.
+- Underwear/Socks: 6-7
+- Tops: 5-6 (capsule wardrobe: versatile, mix-and-match with neutral colors)
+- Bottoms: 3-4
+- Pajamas: 2 sets
+
+EXTENDED TRIPS (15+ days):
+- Assume laundry available but less frequently. Pack for ~1.5 weeks (10-11 days).
+- Underwear/Socks: 10-12
+- Tops: 7-8 (capsule wardrobe: versatile, mix-and-match with neutral colors)
+- Bottoms: 4-5
+- Pajamas: 2-3 sets
+
+GENERAL QUANTITY NOTES:
+- Swimsuits: 2 if beach/pool activities (rotation for drying)
+- For backpack packing style, reduce all quantities by ~30%
+- For suitcase packing style, add 1-2 extra of each daily item but NEVER exceed the tier caps above
+- Emphasize versatile, mix-and-match pieces over single-use outfits
+- Recommend quick-dry fabrics for longer trips to enable sink washing
 
 PERSONALIZATION RULES:
 - Consider weather at destination and season
 - Gender-specific items (e.g., women: makeup, hair products, feminine hygiene; men: shaving kit)
 - Age-appropriate items (kids: toys, comfort items; seniors: extra medications)
-- Activity-specific gear:
-  * SKI/SNOWBOARD: ski jacket, ski pants, gloves (+spare), thermal layers, ski socks, fleece, warm hat, scarf, goggles, helmet, hand warmers, lip balm with SPF, high SPF sunscreen, muscle relief cream, knee supports, ski insurance, après-ski clothes
-  * BEACH: swimwear (2+), beach towel, flip-flops, cover-up, waterproof phone case
-  * HIKING: hiking boots, athletic socks, quick-dry clothes, rain jacket
-  * BUSINESS: formal outfits, dress shoes, laptop, business cards
+
+ACTIVITY-SPECIFIC GEAR (add these ON TOP of base clothing):
+  * SKI/SNOWBOARD: Layering system is key (base/mid/outer). 2-3 moisture-wicking base layer sets (NO cotton), 2 fleece/mid layers, 1 ski jacket, 1 ski pants, 2 pairs ski gloves (1 spare), 3-4 ski-specific socks (merino wool), warm hat, neck gaiter/scarf, goggles, helmet, hand/toe warmers (5+ packs), lip balm with SPF, high SPF sunscreen, muscle relief cream, knee supports, ski insurance, 2-3 apres-ski casual outfits, warm indoor shoes
+  * BEACH/TROPICAL: Light, quick-dry fabrics throughout. 2-3 swimsuits (rotation for drying), rashguard for sun protection, beach towel, flip-flops, 1-2 cover-ups that double as evening wear, waterproof phone case, reef-safe sunscreen, aloe vera gel, wide-brim hat, sarong/wrap (versatile: beach blanket, cover-up, scarf)
+  * HIKING/TREKKING: Follow the "Ten Essentials" philosophy. Hiking boots (broken in!), 2-3 moisture-wicking hiking socks (merino wool), quick-dry shirts, rain jacket, layering pieces (fleece + shell), headlamp with extra batteries, first aid kit, navigation tools, water bottle/hydration system, sun protection, insect repellent
+  * BUSINESS: Capsule wardrobe approach. 1 versatile suit (navy or charcoal), 2-3 wrinkle-resistant dress shirts, 1 extra pair of trousers/chinos, dress shoes (wear on plane to save space), 1-2 ties, laptop + charger, business cards, portfolio/notebook. Stick to carry-on only for flexibility.
+  * CITY SIGHTSEEING: Comfortable walking shoes are the #1 priority. Layers for indoor/outdoor temperature transitions, 1 nicer outfit for restaurants/shows, compact day bag, portable charger, comfortable socks (2+ pairs for walking days)
+  * CAMPING/NATURE: Layering system (base + insulating + waterproof shell), quick-dry towel, headlamp, insect repellent, water treatment capability, pocket knife/multi-tool, fire starter, extra food, weather-appropriate sleeping layers
+  * WELLNESS/SPA: Comfortable loungewear, swimsuit, flip-flops/slides, light robe (if not provided), yoga/workout clothes if applicable
+  * ADVENTURE SPORTS: Activity-specific gear, quick-dry clothing, secure storage for valuables, athletic footwear, moisture-wicking base layers
 
 Generate 30-50 items for a comprehensive packing list.`;
 
@@ -186,7 +224,7 @@ TRIP DETAILS:
 ${sanitizedNotes ? `- Special notes: ${sanitizedNotes}` : ''}
 
 Generate a packing list with appropriate quantities for a ${durationDays}-day trip.
-${packingStyle === 'backpack' ? 'Keep the list VERY MINIMAL - only absolute essentials that fit in a backpack. Reduce quantities where possible. No bulky items.' : packingStyle === 'trolley' ? 'Moderate packing for a rolling trolley. Include essentials and some extras, but keep it manageable.' : packingStyle === 'hikingpack' ? 'Standard comprehensive packing list. Include practical items and outdoor-friendly gear. Good capacity for a hiking pack.' : 'Be COMPREHENSIVE - include extras and nice-to-haves. Add buffer quantities. Generous packing with a full suitcase.'}
+${packingStyle === 'backpack' ? 'Keep the list VERY MINIMAL - only absolute essentials that fit in a backpack. Reduce quantities where possible. No bulky items.' : packingStyle === 'trolley' ? 'Moderate packing for a rolling trolley. Include essentials and some extras, but keep it manageable.' : packingStyle === 'hikingpack' ? 'Standard comprehensive packing list. Include practical items and outdoor-friendly gear. Good capacity for a hiking pack.' : 'Be COMPREHENSIVE - include a wider variety of items and nice-to-haves. More outfit options and accessories. But ALWAYS respect the quantity caps for daily items like underwear and socks.'}
 Include ALL categories: Clothing (with proper quantities!), Toiletries, Electronics, Documents, Medications, and Accessories.
 Personalize for a ${age}-year-old ${genderLabel} who is a ${packingStyleLabel}.
 ${locale === 'he' ? 'IMPORTANT: Write ALL item names in Hebrew. Category names must remain in English (Clothing, Toiletries, Electronics, Documents, Medications, Accessories, Entertainment). Only the item names should be in Hebrew.' : ''}`;
@@ -318,15 +356,47 @@ ${locale === 'he' ? 'IMPORTANT: Write ALL item names in Hebrew. Category names m
     };
     const styleMultiplier = styleMultipliers[packingStyle] || 1.0;
     
-    // Calculate quantities based on duration and packing style
-    const underwearQty = Math.round(Math.min(durationDays + 1, 14) * styleMultiplier);
-    const socksQty = Math.round(Math.min(durationDays + 1, 14) * styleMultiplier);
-    const topsQty = Math.round(Math.max(3, Math.min(Math.ceil(durationDays * 0.7), 12)) * styleMultiplier);
+    // Calculate quantities based on duration tier and packing style
+    // Tiered approach: short (1-4), medium (5-7), long (8-14), extended (15+)
     const isCompact = packingStyle === 'backpack' || packingStyle === 'trolley';
-    const pajamasQty = isCompact ? (durationDays <= 7 ? 1 : 2) : (durationDays <= 7 ? 2 : 3);
+    
+    let baseUnderwear: number;
+    let baseTops: number;
+    let baseBottoms: number;
+    let pajamasQty: number;
+    
+    if (durationDays <= 4) {
+      // SHORT TRIPS: pack for every day
+      baseUnderwear = durationDays + 1;
+      baseTops = durationDays;
+      baseBottoms = Math.min(2, durationDays);
+      pajamasQty = 1;
+    } else if (durationDays <= 7) {
+      // MEDIUM TRIPS: slight optimization
+      baseUnderwear = durationDays + 1;
+      baseTops = 5;
+      baseBottoms = 3;
+      pajamasQty = isCompact ? 1 : 2;
+    } else if (durationDays <= 14) {
+      // LONG TRIPS: assume laundry mid-trip, pack for ~5-6 days
+      baseUnderwear = 7;
+      baseTops = 6;
+      baseBottoms = 4;
+      pajamasQty = 2;
+    } else {
+      // EXTENDED TRIPS (15+): laundry available, pack for ~1.5 weeks
+      baseUnderwear = 12;
+      baseTops = 8;
+      baseBottoms = 5;
+      pajamasQty = isCompact ? 2 : 3;
+    }
+    
+    const underwearQty = Math.round(baseUnderwear * styleMultiplier);
+    const socksQty = Math.round(baseUnderwear * styleMultiplier); // same as underwear
+    const topsQty = Math.round(baseTops * styleMultiplier);
     
     // Calculate bottoms - split between jeans and casual pants
-    const totalBottoms = Math.round(Math.max(2, Math.min(Math.ceil(durationDays / 2.5), 6)) * styleMultiplier);
+    const totalBottoms = Math.round(baseBottoms * styleMultiplier);
     const jeansQty = Math.ceil(totalBottoms / 2);
     const casualPantsQty = Math.max(1, totalBottoms - jeansQty);
     const shortsQty = isCompact ? 1 : Math.max(1, Math.ceil(totalBottoms / 3));
@@ -495,7 +565,7 @@ ${locale === 'he' ? 'IMPORTANT: Write ALL item names in Hebrew. Category names m
           );
         })
         .map((item: AIPackingItem) => {
-          const quantity = typeof item.quantity === 'number' && item.quantity > 0 && item.quantity <= 30
+          const quantity = typeof item.quantity === 'number' && item.quantity > 0 && item.quantity <= 15
             ? Math.floor(item.quantity)
             : 1; // Default to 1 if not specified
           
