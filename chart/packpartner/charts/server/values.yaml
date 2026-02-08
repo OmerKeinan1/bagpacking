@@ -41,3 +41,13 @@ serviceAccount:
   create: true
   name: ""
   annotations: {}
+
+secrets:
+  databaseUrl: ""
+  vertexAiProject: ""
+  vertexAiLocation: ""
+  corsOrigins: ""
+  nodeEnv: ""
+  port: ""
+  rateLimitTtl: ""
+  rateLimitMax: ""

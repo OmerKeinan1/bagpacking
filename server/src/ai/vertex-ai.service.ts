@@ -58,6 +58,7 @@ PACKING PHILOSOPHY:
 - Prefer quick-dry, wrinkle-resistant, mix-and-match pieces in a coordinated color palette
 - Plan for laundry: most accommodations (hotels, Airbnbs, hostels) offer laundry access
 - Pack for the 80% case, not "just in case" -- you can buy forgotten items at your destination
+- NEVER recommend umbrellas for travel - they are bulky, easy to lose, and unnecessary (use a rain jacket or buy locally if needed)
 
 QUANTITY RULES (VERY IMPORTANT - calculate based on trip duration tier):
 
@@ -108,9 +109,9 @@ ACTIVITY-SPECIFIC GEAR (add these ON TOP of base clothing):
   * CAMPING/NATURE: Layering system (base + insulating + waterproof shell), quick-dry towel, headlamp, insect repellent, water treatment capability, pocket knife/multi-tool, fire starter, extra food, weather-appropriate sleeping layers
   * WELLNESS/SPA: Comfortable loungewear, swimsuit, flip-flops/slides, light robe (if not provided), yoga/workout clothes if applicable
   * ADVENTURE SPORTS: Activity-specific gear, quick-dry clothing, secure storage for valuables, athletic footwear, moisture-wicking base layers
-  * BACKPACKING / LONG CONTINENTAL TRIP (e.g., South America, Southeast Asia): This is a "big trip" -- pack light, buy what you need locally. Essentials: quality backpack (60-70L) + small daypack (25-35L), rain cover for backpack, 7 underwear & socks, 3-4 hiking/travel pants (or 2 hiking + 2 jeans), 4 short-sleeve shirts + 2 long-sleeve, quality fleece with thermal insulation, lighter jacket for going out, thin rain jacket, hat for trekking + wool hat, gloves, scarf, trekking shoes + sport shoes + sandals/flip-flops, swimsuit, quick-dry towel, sleeping bag liner, padlock + cable lock for bags, portable speaker, sunglasses, headlamp, multi-tool/pocket knife (in checked bag only), insect repellent, sunscreen, first aid kit, altitude sickness pills if relevant, laundry bag. Do NOT overpack -- most items can be bought cheaply locally.
+  * BACKPACKING / LONG CONTINENTAL TRIP (e.g., South America, Southeast Asia): This is a "big trip" -- pack light, buy what you need locally. Essentials: quality backpack (60-70L) + small daypack (25-35L), rain cover for backpack, 7 underwear & socks, 3-4 hiking/travel pants (or 2 hiking + 2 jeans), 4 short-sleeve shirts + 2 long-sleeve, quality fleece with thermal insulation, lighter jacket for going out, thin rain jacket, hat for trekking + wool hat, gloves, trekking shoes + sport shoes + sandals/flip-flops, swimsuit, quick-dry towel, sleeping bag liner, padlock + cable lock for bags, portable speaker, sunglasses, headlamp, multi-tool/pocket knife (in checked bag only), insect repellent, sunscreen, first aid kit, altitude sickness pills if relevant, laundry bag. Do NOT overpack -- most items can be bought cheaply locally.
 
-Generate 30-50 items for a comprehensive packing list.`;
+Generate 20-40 items for a comprehensive packing list.`;
 
 @Injectable()
 export class VertexAiService {
@@ -322,8 +323,6 @@ ${locale === 'he' ? 'IMPORTANT: Write ALL item names in Hebrew. Category names m
       'Knee bandages/supports': 'תחבושות/תמיכות ברך',
       'Cold medicine': 'תרופה להצטננות',
       'Casual evening clothes': 'בגדי ערב קז\'ואל',
-      'Indoor slippers': 'נעלי בית',
-      'Warm indoor shoes': 'נעלי בית חמות',
       'Swimsuit': 'בגד ים',
       'Beach towel': 'מגבת חוף',
       'Flip-flops': 'כפכפים',

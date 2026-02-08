@@ -90,7 +90,6 @@ async function main() {
       { name: 'Reusable water bottle', categoryId: accessories.id, templateId: null, essential: true },
       { name: 'Sunglasses', categoryId: accessories.id, templateId: null, essential: true },
       { name: 'Day bag or backpack', categoryId: accessories.id, templateId: null, essential: true },
-      { name: 'Umbrella', categoryId: accessories.id, templateId: null, essential: false },
       { name: 'Travel pillow', categoryId: accessories.id, templateId: null, essential: false },
       { name: 'Eye mask & earplugs', categoryId: accessories.id, templateId: null, essential: false },
     ],

@@ -192,6 +192,14 @@ jobs:
             --values chart/packpartner/values.prod.yaml \
             --set server.image.tag=${{ needs.build-and-push.outputs.server_tag }} \
             --set ui.image.tag=${{ needs.build-and-push.outputs.ui_tag }} \
+            --set server.secrets.databaseUrl="${{ secrets.DATABASE_URL }}" \
+            --set server.secrets.vertexAiProject="${{ secrets.VERTEX_AI_PROJECT }}" \
+            --set server.secrets.vertexAiLocation="${{ secrets.VERTEX_AI_LOCATION }}" \
+            --set server.secrets.corsOrigins="${{ secrets.CORS_ORIGINS }}" \
+            --set server.secrets.nodeEnv="production" \
+            --set server.secrets.port="3001" \
+            --set server.secrets.rateLimitTtl="60" \
+            --set server.secrets.rateLimitMax="50" \
             --wait \
             --timeout 10m
       

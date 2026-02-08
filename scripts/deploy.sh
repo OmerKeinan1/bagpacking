@@ -24,11 +24,18 @@ if [ "$ENVIRONMENT" != "dev" ] && [ "$ENVIRONMENT" != "prod" ]; then
     exit 1
 fi
 
+# Check for required DATABASE_URL
+if [ -z "$DATABASE_URL" ]; then
+    echo -e "${RED}Error: DATABASE_URL environment variable is required${NC}"
+    echo -e "${YELLOW}Usage: DATABASE_URL='postgresql://user:pass@localhost:5432/packpartner' $0 <environment>${NC}"
+    exit 1
+fi
+
 # Configuration
 PROJECT_ID="project-8568f816-0751-40ec-a95"
-CLUSTER_NAME="packpartner-${ENVIRONMENT}"
-REGION=$([ "$ENVIRONMENT" == "dev" ] && echo "us-central1" || echo "europe-west1")
-NAMESPACE="default"
+CLUSTER_NAME="packpartner-cluster"
+ZONE="us-central1-a"
+NAMESPACE="packpartner"
 
 echo -e "${GREEN}========================================${NC}"
 echo -e "${GREEN}  PackPals Deployment - $(echo ${ENVIRONMENT} | tr '[:lower:]' '[:upper:]')${NC}"
@@ -44,15 +51,16 @@ command -v docker >/dev/null 2>&1 || { echo -e "${RED}docker is required but not
 # Set project and get credentials
 echo -e "${YELLOW}Connecting to GKE cluster...${NC}"
 gcloud config set project ${PROJECT_ID}
-gcloud container clusters get-credentials ${CLUSTER_NAME} --region ${REGION} --project ${PROJECT_ID}
+gcloud container clusters get-credentials ${CLUSTER_NAME} --zone ${ZONE} --project ${PROJECT_ID}
 echo -e "${GREEN}✓ Connected to cluster${NC}"
 echo ""
 
 # Build and push Docker images
 echo -e "${YELLOW}Building Docker images...${NC}"
 IMAGE_TAG=$(git rev-parse --short HEAD || echo "latest")
-REGISTRY="gcr.io/packpartner-${ENVIRONMENT}"
+REGISTRY="gcr.io/${PROJECT_ID}"
 API_URL=$([ "$ENVIRONMENT" == "dev" ] && echo "https://dev.pack-pals.com" || echo "https://pack-pals.com")
+GA_ID=$([ "$ENVIRONMENT" == "prod" ] && echo "G-1CDW6R0RN2" || echo "")
 
 echo -e "${BLUE}Building server image...${NC}"
 docker build -t ${REGISTRY}/packpartner-server:${IMAGE_TAG} ./server
@@ -60,20 +68,36 @@ docker push ${REGISTRY}/packpartner-server:${IMAGE_TAG}
 echo -e "${GREEN}✓ Server image pushed${NC}"
 
 echo -e "${BLUE}Building UI image...${NC}"
-docker build -t ${REGISTRY}/packpartner-ui:${IMAGE_TAG} \
-  --build-arg NEXT_PUBLIC_API_URL=${API_URL} \
-  ./ui
+BUILD_ARGS="--build-arg NEXT_PUBLIC_API_URL=${API_URL}"
+if [ -n "$GA_ID" ]; then
+  BUILD_ARGS="${BUILD_ARGS} --build-arg NEXT_PUBLIC_GA_MEASUREMENT_ID=${GA_ID}"
+fi
+docker build -t ${REGISTRY}/packpartner-ui:${IMAGE_TAG} ${BUILD_ARGS} ./ui
 docker push ${REGISTRY}/packpartner-ui:${IMAGE_TAG}
 echo -e "${GREEN}✓ UI image pushed${NC}"
 echo ""
 
 # Deploy with Helm
 echo -e "${YELLOW}Deploying application with Helm...${NC}"
+
+# Set environment-specific values
+VERTEX_LOCATION=$([ "$ENVIRONMENT" == "prod" ] && echo "us-central1" || echo "us-central1")
+CORS_ORIGINS=$([ "$ENVIRONMENT" == "prod" ] && echo "https://pack-pals.com,https://www.pack-pals.com" || echo "https://dev.pack-pals.com")
+
 helm upgrade --install packpartner ./chart/packpartner \
     -f chart/packpartner/values.${ENVIRONMENT}.yaml \
     --set server.image.tag=${IMAGE_TAG} \
     --set ui.image.tag=${IMAGE_TAG} \
+    --set server.secrets.databaseUrl="${DATABASE_URL}" \
+    --set server.secrets.vertexAiProject="${PROJECT_ID}" \
+    --set server.secrets.vertexAiLocation="${VERTEX_LOCATION}" \
+    --set server.secrets.corsOrigins="${CORS_ORIGINS}" \
+    --set server.secrets.nodeEnv="${ENVIRONMENT}" \
+    --set server.secrets.port="3001" \
+    --set server.secrets.rateLimitTtl="60" \
+    --set server.secrets.rateLimitMax="50" \
     --namespace ${NAMESPACE} \
+    --create-namespace \
     --wait \
     --timeout 10m
 
