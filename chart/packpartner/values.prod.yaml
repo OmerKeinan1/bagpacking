@@ -19,8 +19,9 @@ server:
 
   env:
     NODE_ENV: production
+    PORT: "3001"
     VERTEX_AI_PROJECT: project-8568f816-0751-40ec-a95
-    VERTEX_AI_LOCATION: europe-west1
+    VERTEX_AI_LOCATION: us-central1
     CORS_ORIGINS: "https://pack-pals.com,https://www.pack-pals.com"
     RATE_LIMIT_TTL: "60"
     RATE_LIMIT_MAX: "50"

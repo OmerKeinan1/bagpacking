@@ -44,10 +44,3 @@ serviceAccount:
 
 secrets:
   databaseUrl: ""
-  vertexAiProject: ""
-  vertexAiLocation: ""
-  corsOrigins: ""
-  nodeEnv: ""
-  port: ""
-  rateLimitTtl: ""
-  rateLimitMax: ""
