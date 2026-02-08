@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from '@/i18n/routing';
-import { RotateCcw, Download } from 'lucide-react';
+import { RotateCcw, Download, Share2 } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 import type { PackingListResponse, PackingItem, PackingCategory, PreFlightTaskItem } from '@/lib/api/generated/types.gen';
 import LoadingAnimation from '@/components/LoadingAnimation';
@@ -33,6 +33,47 @@ interface TripData {
   activities: string[];
 }
 
+/**
+ * Format packing list as shareable plain text
+ */
+function formatPackingListAsText(
+  packingItems: PackingCategory[],
+  tripData: TripData,
+  t: any
+): string {
+  const lines: string[] = [];
+  
+  // Header - destination and dates
+  const destination = tripData.destination.length > 1 
+    ? `${tripData.destination[0]} +${tripData.destination.length - 1} more`
+    : tripData.destination[0]?.replace(/_/g, ' ');
+  
+  lines.push(`My Packing List - ${destination}`);
+  lines.push(formatDateRange(tripData.startDate, tripData.endDate, t));
+  lines.push('');
+  
+  // Each category with items
+  packingItems.forEach((category) => {
+    if (category.items.length === 0) return;
+    
+    const itemCount = category.items.reduce((sum, item) => sum + (item.quantity || 1), 0);
+    lines.push(`${category.category.toUpperCase()} (${itemCount} items)`);
+    
+    category.items.forEach((item) => {
+      const emoji = item.emoji || '';
+      const quantity = item.quantity && item.quantity > 1 ? ` x${item.quantity}` : '';
+      lines.push(`[ ] ${emoji} ${item.name}${quantity}`);
+    });
+    
+    lines.push('');
+  });
+  
+  // Footer
+  lines.push('Created with PackPartner');
+  
+  return lines.join('\n');
+}
+
 export default function ListPage() {
   const t = useTranslations('listPage');
   const locale = useLocale();
@@ -41,6 +82,7 @@ export default function ListPage() {
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
   const [packingItems, setPackingItems] = useState<PackingCategory[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [showCopiedToast, setShowCopiedToast] = useState(false);
 
   // Load data from sessionStorage on mount
   const { packingList, tripData } = useMemo(() => {
@@ -157,6 +199,31 @@ export default function ListPage() {
     window.print();
   }, []);
 
+  const handleShare = useCallback(async () => {
+    if (!packingList || !tripData) return;
+    
+    const text = formatPackingListAsText(packingItems, tripData, t);
+    const destination = tripData.destination.length > 1 
+      ? `${tripData.destination[0]} +${tripData.destination.length - 1} more`
+      : tripData.destination[0]?.replace(/_/g, ' ');
+    const title = `My Packing List - ${destination}`;
+    
+    try {
+      if (navigator.share) {
+        // Mobile: native share sheet (Notes, WhatsApp, Email, etc.)
+        await navigator.share({ title, text });
+      } else if (navigator.clipboard) {
+        // Desktop: copy to clipboard
+        await navigator.clipboard.writeText(text);
+        setShowCopiedToast(true);
+        setTimeout(() => setShowCopiedToast(false), 2000);
+      }
+    } catch (error) {
+      // User cancelled share or clipboard failed - silently ignore
+      console.log('Share cancelled or failed', error);
+    }
+  }, [packingList, packingItems, tripData, t]);
+
   const handleHome = useCallback(() => {
     router.push('/');
   }, [router]);
@@ -220,14 +287,28 @@ export default function ListPage() {
             {t('planAnotherTrip')}
           </button>
           <button
-            onClick={handlePrint}
+            onClick={handleShare}
             className="flex-1 py-4 text-white rounded-xl font-semibold transition-opacity hover:opacity-90 flex items-center justify-center gap-2"
             style={{background: `linear-gradient(135deg, ${COLORS.primaryBlue} 0%, ${COLORS.secondaryTeal} 100%)`}}
           >
+            <Share2 className="w-5 h-5" />
+            {t('shareList')}
+          </button>
+          <button
+            onClick={handlePrint}
+            className="flex-1 py-4 border border-gray-300 bg-white text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+          >
             <Download className="w-5 h-5" />
-            {t('printOrSave')}
+            {t('printList')}
           </button>
         </div>
+
+        {/* Copied to Clipboard Toast */}
+        {showCopiedToast && (
+          <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in">
+            {t('copiedToClipboard')}
+          </div>
+        )}
       </div>
     </div>
   );

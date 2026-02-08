@@ -159,7 +159,9 @@
     "day": "יום",
     "days": "ימים",
     "planAnotherTrip": "תכנן טיול נוסף",
-    "printOrSave": "הדפס או שמור רשימה"
+    "shareList": "שתף רשימה",
+    "printList": "הדפס רשימה",
+    "copiedToClipboard": "הועתק ללוח!"
   },
   "footer": {
     "copyright": "© {year} Pack Pals. כל הזכויות שמורות.",
