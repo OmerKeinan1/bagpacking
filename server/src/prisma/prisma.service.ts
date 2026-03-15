@@ -18,7 +18,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
   async onModuleInit() {
     // Retry connection with backoff to handle Cloud SQL Proxy startup delay
-    const maxRetries = 5;
+    const maxRetries = 10;
     const retryDelayMs = 2000;
     
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
