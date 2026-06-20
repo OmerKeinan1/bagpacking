@@ -45,8 +45,16 @@ server/prisma/*.db-journal
 docker-compose.override.yml
 
 # Helm
-chart/packpal/charts/*/charts/
-chart/packpal/*.tgz
+chart/packpartner/charts/*/charts/
+chart/packpartner/*.tgz
+
+# Keys / certificates / credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*-key.json
+services.json
 
 # Temporary files
 tmp/

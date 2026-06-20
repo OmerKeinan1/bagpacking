@@ -906,10 +906,9 @@ kubectl describe ingress packpartner-ingress -n packpartner
 ## Important Notes
 
 ### Database Credentials
-**Production DB Password:** `REDACTED`  
-**Location:** Kubernetes Secret `packpartner-server-env` (packpartner namespace)
+The production database password lives only in the Kubernetes Secret `packpartner-server-env` (packpartner namespace) and the SOPS-encrypted env files. It is never stored in this repo in plaintext.
 
-⚠️ **Security:** Never commit .env files. Example files only.
+⚠️ **Security:** Never commit .env files or live credentials. Example files only.
 
 ### Docker Platform
 Always build for `linux/amd64`:
